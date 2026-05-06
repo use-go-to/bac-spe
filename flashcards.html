@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards – BAC 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface2: #1c2430;
+            --border: #2a3441;
+            --text: #e6edf3;
+            --muted: #7d8590;
+            --accent: #f0a500;
+            --maths: #9b59f5;
+            --physique: #3d9cf0;
+            --green: #3fb950;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .topnav {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .topnav-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; }
+        .topnav-brand span { color: var(--accent); }
+        .back-link { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 500; }
+        .back-link:hover { color: var(--text); }
+
+        .filter-bar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-right: 0.3rem; }
+        .filter-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 0.35rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.15s;
+        }
+        .filter-btn:hover { color: var(--text); border-color: #4a5568; }
+        .filter-btn.active-all { background: var(--text); color: var(--bg); border-color: var(--text); }
+        .filter-btn.active-maths { background: var(--maths); color: white; border-color: var(--maths); }
+        .filter-btn.active-physique { background: var(--physique); color: white; border-color: var(--physique); }
+        .filter-btn.active-ch { background: var(--accent); color: #000; border-color: var(--accent); }
+
+        /* SCENE */
+        .scene {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            gap: 1.5rem;
+        }
+
+        /* CARD */
+        .card-wrap {
+            perspective: 1200px;
+            width: 100%;
+            max-width: 620px;
+            height: 340px;
+        }
+        .card-inner {
+            width: 100%; height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+        }
+        .card-inner.flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem;
+            text-align: center;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .card-front {
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+        .card-back {
+            background: var(--surface2);
+            border: 1px solid var(--accent);
+            transform: rotateY(180deg);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1.2rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .card-badge.maths { background: rgba(155,89,245,0.2); color: var(--maths); border: 1px solid rgba(155,89,245,0.3); }
+        .card-badge.physique { background: rgba(61,156,240,0.2); color: var(--physique); border: 1px solid rgba(61,156,240,0.3); }
+
+        .card-side-label {
+            position: absolute;
+            top: 1rem;
+            right: 1.2rem;
+            font-size: 0.65rem;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .card-q {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.5;
+            color: var(--text);
+        }
+        .card-hint {
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .card-a {
+            font-size: 0.92rem;
+            line-height: 1.8;
+            color: #c9d1d9;
+            text-align: left;
+            width: 100%;
+        }
+        .card-a .step {
+            background: var(--surface);
+            border-left: 3px solid var(--accent);
+            padding: 0.5rem 0.8rem;
+            border-radius: 0 8px 8px 0;
+            margin: 0.4rem 0;
+            font-size: 0.85rem;
+        }
+        .card-a .result {
+            background: rgba(63,185,80,0.1);
+            border: 1px solid rgba(63,185,80,0.3);
+            padding: 0.5rem 0.8rem;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            font-weight: 600;
+            color: var(--green);
+            font-size: 0.85rem;
+        }
+
+        /* CONTROLS */
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .ctrl-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.7rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.15s;
+        }
+        .ctrl-btn:hover { background: var(--surface2); border-color: #4a5568; }
+        .ctrl-btn.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+        .ctrl-btn.primary:hover { opacity: 0.85; }
+        .ctrl-btn.good { background: rgba(63,185,80,0.15); border-color: var(--green); color: var(--green); }
+        .ctrl-btn.good:hover { background: rgba(63,185,80,0.25); }
+        .ctrl-btn.bad { background: rgba(248,81,73,0.1); border-color: #f85149; color: #f85149; }
+        .ctrl-btn.bad:hover { background: rgba(248,81,73,0.2); }
+
+        /* COUNTER */
+        .card-counter {
+            font-size: 0.82rem;
+            color: var(--muted);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .progress-dots {
+            display: flex;
+            gap: 4px;
+        }
+        .progress-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: background 0.2s;
+        }
+        .progress-dot.current { background: var(--accent); }
+        .progress-dot.done { background: var(--green); }
+
+        /* CHAPTER NAME */
+        .chapter-name {
+            font-size: 0.78rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        @media (max-width: 640px) {
+            .card-wrap { height: 280px; }
+            .card-q { font-size: 1rem; }
+            .filter-bar { padding: 0.8rem 1rem; gap: 0.4rem; }
+            .scene { padding: 1.5rem 0.8rem; }
+            .ctrl-btn { padding: 0.6rem 1rem; font-size: 0.82rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="topnav">
+    <div class="topnav-brand">🃏 Flash<span>Cards</span></div>
+    <a href="index.html" class="back-link">← Hub</a>
+</nav>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+    <span class="filter-label">Matière</span>
+    <button class="filter-btn active-all" data-subj="all">Tout</button>
+    <button class="filter-btn" data-subj="maths">🧮 Maths</button>
+    <button class="filter-btn" data-subj="physique">⚛️ Physique</button>
+    <div style="width:1px;height:20px;background:var(--border);margin:0 0.3rem"></div>
+    <span class="filter-label">Chapitre</span>
+    <div id="chapterFilters" style="display:flex;gap:0.4rem;flex-wrap:wrap"></div>
+</div>
+
+<!-- SCENE -->
+<div class="scene">
+    <div class="card-counter">
+        <div class="progress-dots" id="progressDots"></div>
+        <span id="counterText">Carte 1/1</span>
+        <span class="chapter-name" id="chapterName"></span>
+    </div>
+
+    <div class="card-wrap">
+        <div class="card-inner" id="cardInner">
+            <div class="card-face card-front">
+                <span class="card-badge" id="subjectBadge">Maths</span>
+                <span class="card-side-label">Question</span>
+                <div class="card-q" id="questionText">Chargement…</div>
+                <div class="card-hint">👆 Cliquer pour retourner</div>
+            </div>
+            <div class="card-face card-back">
+                <span class="card-badge" id="subjectBadge2">Maths</span>
+                <span class="card-side-label" style="color:var(--accent)">Réponse</span>
+                <div class="card-a" id="answerText"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls" id="mainControls">
+        <button class="ctrl-btn" onclick="prev()">◀</button>
+        <button class="ctrl-btn primary" onclick="flip()">🔄 Retourner</button>
+        <button class="ctrl-btn" onclick="next()">▶</button>
+    </div>
+
+    <div class="controls" id="ratingControls" style="display:none">
+        <button class="ctrl-btn bad" onclick="rateCard(false)">😕 À retravailler</button>
+        <button class="ctrl-btn good" onclick="rateCard(true)">✅ Acquis</button>
+    </div>
+
+    <div style="display:flex;gap:0.8rem">
+        <button class="ctrl-btn" onclick="shuffle()" style="font-size:0.8rem">🔀 Mélanger</button>
+        <button class="ctrl-btn" onclick="resetAll()" style="font-size:0.8rem;color:var(--muted)">↺ Réinitialiser</button>
+    </div>
+</div>
+
+<script>
+// ── DATA (notions clés de chaque chapitre) ──
+const chaptersData = {
+    suites: {
+        name: "Suites numériques",
+        subject: "maths",
+        cards: [
+            { q: "Suite arithmétique – terme général", a: `<div class='step'>uₙ = u₀ + n·r &nbsp;(r = raison)</div><div class='step'>Somme : Sₙ = (n+1)(u₀+uₙ)/2</div><div class='result'>Exemple : u₀=2, r=3 → uₙ=3n+2</div>` },
+            { q: "Suite géométrique – terme général et somme", a: `<div class='step'>uₙ = u₀ × qⁿ</div><div class='step'>Sₙ = u₀(1−qⁿ⁺¹)/(1−q) pour q≠1</div><div class='result'>Si |q|<1 → lim uₙ = 0</div>` },
+            { q: "Comment trouver la limite d'une suite définie par récurrence ?", a: `<div class='step'>1. Résoudre L = f(L) (points fixes)</div><div class='step'>2. Étudier la monotonie et la borne</div><div class='result'>Convergente + monotone → limite = point fixe</div>` },
+            { q: "Théorème des suites monotones bornées", a: `<div class='step'>Toute suite croissante et majorée converge.</div><div class='step'>Toute suite décroissante et minorée converge.</div><div class='result'>Il faut toujours prouver les DEUX conditions</div>` },
+        ]
+    },
+    derivation: {
+        name: "Dérivation",
+        subject: "maths",
+        cards: [
+            { q: "Dérivées usuelles : xⁿ, √x, eˣ, ln x, sin x, cos x", a: `<div class='step'>xⁿ → nxⁿ⁻¹ &nbsp;|&nbsp; √x → 1/2√x &nbsp;|&nbsp; 1/x → −1/x²</div><div class='step'>eˣ → eˣ &nbsp;|&nbsp; eᵘ → u'eᵘ</div><div class='step'>ln x → 1/x &nbsp;|&nbsp; ln u → u'/u</div><div class='result'>sin x → cos x &nbsp;|&nbsp; cos x → −sin x</div>` },
+            { q: "Règles de dérivation : produit, quotient, composition", a: `<div class='step'>(uv)' = u'v + uv'</div><div class='step'>(u/v)' = (u'v − uv') / v²</div><div class='result'>(f∘g)' = g' × f'(g) &nbsp;→&nbsp; (u²)' = 2u·u'</div>` },
+            { q: "Convexité, concavité, point d'inflexion", a: `<div class='step'>f''(x) > 0 → convexe (souriant 😊)</div><div class='step'>f''(x) < 0 → concave (triste 🙁)</div><div class='result'>Inflexion : f''(a)=0 et changement de signe</div>` },
+            { q: "Lien dérivée / variations / extrema", a: `<div class='step'>f'(x) > 0 → f croissante</div><div class='step'>f'(a) = 0 + changement de signe → extremum local</div><div class='result'>Maximum : f' passe de + à − &nbsp;|&nbsp; Minimum : − à +</div>` },
+        ]
+    },
+    integrales: {
+        name: "Intégrales",
+        subject: "maths",
+        cards: [
+            { q: "Primitives usuelles à connaître absolument", a: `<div class='step'>∫xⁿ = xⁿ⁺¹/(n+1) &nbsp;|&nbsp; ∫eˣ = eˣ &nbsp;|&nbsp; ∫1/x = ln|x|</div><div class='step'>∫cos = sin &nbsp;|&nbsp; ∫sin = −cos</div><div class='result'>∫eᵃˣ = eᵃˣ/a &nbsp;|&nbsp; ∫f'(x)/f(x) = ln|f(x)|</div>` },
+            { q: "Intégration par parties (IPP)", a: `<div class='step'>∫u'v = [uv] − ∫uv'</div><div class='step'>Choisir v = partie "facile à dériver" : ln, arctan, x<br>Choisir u' = partie "facile à intégrer" : eˣ, cos, sin</div><div class='result'>Exemple : ∫x·eˣ dx = (x−1)eˣ + C</div>` },
+            { q: "Interprétation géométrique de l'intégrale", a: `<div class='step'>∫ₐᵇ f(x) dx = aire algébrique sous la courbe</div><div class='step'>Aire entre 2 courbes : A = ∫ₐᵇ |f(x) − g(x)| dx</div><div class='result'>Si f change de signe, découper l'intervalle aux zéros</div>` },
+        ]
+    },
+    proba: {
+        name: "Probabilités",
+        subject: "maths",
+        cards: [
+            { q: "Loi binomiale B(n,p) : formule et paramètres", a: `<div class='step'>P(X=k) = C(n,k) · pᵏ · (1−p)ⁿ⁻ᵏ</div><div class='step'>E(X) = np &nbsp;|&nbsp; V(X) = np(1−p) &nbsp;|&nbsp; σ = √(np(1−p))</div><div class='result'>Valide si : n épreuves indépendantes, même p</div>` },
+            { q: "Probabilités conditionnelles et indépendance", a: `<div class='step'>P(A|B) = P(A∩B) / P(B) &nbsp;(si P(B)>0)</div><div class='step'>A et B indépendants ⟺ P(A∩B) = P(A)·P(B)</div><div class='result'>Formule des probabilités totales : P(A) = P(A|B)P(B) + P(A|B̄)P(B̄)</div>` },
+            { q: "Intervalle de fluctuation au seuil 95%", a: `<div class='step'>I = [np − 1,96σ ; np + 1,96σ]</div><div class='step'>Valide si np ≥ 5 et n(1−p) ≥ 5</div><div class='result'>Si fréquence observée ∉ I → rejet de H₀ au seuil 5%</div>` },
+        ]
+    },
+    equaDiff: {
+        name: "Équations diff.",
+        subject: "maths",
+        cards: [
+            { q: "Résolution de y' + ay = 0", a: `<div class='step'>Équation homogène du 1er ordre</div><div class='step'>Solution : <strong>y = C·e^(−ax)</strong></div><div class='result'>C est déterminé par la condition initiale y(0) = y₀</div>` },
+            { q: "Résolution de y' + ay = b (b constante)", a: `<div class='step'>Solution particulière constante : y* = b/a</div><div class='step'>Solution générale : y = Ce^(−ax) + b/a</div><div class='result'>Méthode : homogène + particulière</div>` },
+            { q: "Équation différentielle du circuit RC", a: `<div class='step'>RC·u'_C + u_C = E &nbsp;(charge)</div><div class='step'>Solution : u_C(t) = E(1 − e^(−t/RC)) si u_C(0)=0</div><div class='result'>τ = RC = constante de temps &nbsp;|&nbsp; u(τ) ≈ 0,63E</div>` },
+        ]
+    },
+    geometrie: {
+        name: "Géométrie 3D",
+        subject: "maths",
+        cards: [
+            { q: "Équation d'un plan dans l'espace", a: `<div class='step'>Plan de normale n⃗=(a,b,c) passant par M₀(x₀,y₀,z₀) :</div><div class='step'>a(x−x₀) + b(y−y₀) + c(z−z₀) = 0</div><div class='result'>Forme générale : ax + by + cz + d = 0</div>` },
+            { q: "Produit scalaire en 3D", a: `<div class='step'>u⃗·v⃗ = x₁x₂ + y₁y₂ + z₁z₂</div><div class='step'>= ||u⃗||·||v⃗||·cos(θ)</div><div class='result'>u⃗ ⊥ v⃗ ⟺ u⃗·v⃗ = 0</div>` },
+            { q: "Produit vectoriel (calcul du vecteur normal)", a: `<div class='step'>u⃗×v⃗ = (u_yv_z−u_zv_y, u_zv_x−u_xv_z, u_xv_y−u_yu_x)</div><div class='step'>Résultat perpendiculaire à u⃗ et v⃗</div><div class='result'>Utile pour trouver la normale d'un plan défini par 2 vecteurs</div>` },
+        ]
+    },
+    acidesBase: {
+        name: "Acides & Bases",
+        subject: "physique",
+        cards: [
+            { q: "Couple acide/base – Constante Ka et pKa", a: `<div class='step'>HA + H₂O ⇌ A⁻ + H₃O⁺</div><div class='step'>Ka = [A⁻][H₃O⁺]/[HA] &nbsp;|&nbsp; pKa = −log(Ka)</div><div class='result'>pH < pKa → HA prédominant &nbsp;|&nbsp; pH > pKa → A⁻ prédominant</div>` },
+            { q: "Formules de pH essentielles", a: `<div class='step'>Acide fort : pH = −log(C)</div><div class='step'>Acide faible : pH ≈ ½(pKa − log C)</div><div class='step'>Base forte : pH = 14 + log(C)</div><div class='result'>Vérif : pH acide faible > pH acide fort de même C</div>` },
+            { q: "Dosage acide-base : équivalence et calcul", a: `<div class='step'>À l'équivalence : n_acide = n_base</div><div class='step'>CₐVₐ = C_bV_éq → C_a = C_bV_éq/Vₐ</div><div class='result'>pH équivalence = 7 pour acide fort/base forte</div>` },
+        ]
+    },
+    cinetique: {
+        name: "Cinétique chimique",
+        subject: "physique",
+        cards: [
+            { q: "Cinétique d'ordre 1 – loi de vitesse", a: `<div class='step'>v = k[A] &nbsp;→&nbsp; [A](t) = [A]₀·e^(−kt)</div><div class='step'>Temps de demi-réaction : t₁/₂ = ln2/k</div><div class='result'>t₁/₂ indépendant de [A]₀ (caractéristique de l'ordre 1)</div>` },
+            { q: "Facteurs influençant la vitesse d'une réaction", a: `<div class='step'>• Température ↑ → vitesse ↑ (loi d'Arrhenius)</div><div class='step'>• Concentration ↑ → vitesse ↑</div><div class='step'>• Catalyseur → abaisse Eₐ → vitesse ↑</div><div class='result'>Lumière aussi (réactions photochimiques)</div>` },
+        ]
+    },
+    nucleaire: {
+        name: "Noyau & Radioactivité",
+        subject: "physique",
+        cards: [
+            { q: "Lois de conservation de Soddy (réactions nucléaires)", a: `<div class='step'>Conservation du nombre de masse A (nucléons)</div><div class='step'>Conservation du numéro atomique Z (protons)</div><div class='result'>Toujours vérifier les deux côtés de l'équation</div>` },
+            { q: "Types de désintégrations radioactives", a: `<div class='step'>α : perd ⁴₂He → A−4, Z−2</div><div class='step'>β⁻ : émet e⁻ → A constant, Z+1</div><div class='step'>β⁺ : émet e⁺ → A constant, Z−1</div><div class='result'>γ : émission de photons, pas de changement de A ni Z</div>` },
+            { q: "Loi de décroissance radioactive", a: `<div class='step'>N(t) = N₀·e^(−λt)</div><div class='step'>t₁/₂ = ln2/λ &nbsp;|&nbsp; Activité A = λN</div><div class='result'>Après n demi-vies : N = N₀/2ⁿ</div>` },
+        ]
+    },
+    oxydoreduction: {
+        name: "Oxydoréduction",
+        subject: "physique",
+        cards: [
+            { q: "Demi-équations électroniques – méthode", a: `<div class='step'>Réduction : Ox + ne⁻ → Red</div><div class='step'>1. Équilibrer O avec H₂O, H avec H⁺</div><div class='step'>2. Équilibrer les charges avec e⁻</div><div class='result'>Bilan = somme des demi-équations (e⁻ s'annulent)</div>` },
+            { q: "Pile électrochimique : anode / cathode", a: `<div class='step'>Cathode (borne +) : RÉDUCTION (gain e⁻)</div><div class='step'>Anode (borne −) : OXYDATION (perte e⁻)</div><div class='result'>fem = E°_cathode − E°_anode</div>` },
+        ]
+    },
+    newton: {
+        name: "Mécanique & Newton",
+        subject: "physique",
+        cards: [
+            { q: "2ème loi de Newton – énoncé et application", a: `<div class='step'>ΣF⃗ = m·a⃗ &nbsp;(référentiel galiléen)</div><div class='step'>Méthode : bilan des forces → projection sur les axes → a</div><div class='result'>Unités : F en N, m en kg, a en m/s²</div>` },
+            { q: "Chute libre – équations horaires", a: `<div class='step'>Horizontal : aₓ=0 → x(t) = v₀ₓt</div><div class='step'>Vertical : aᵧ=−g → y(t) = y₀ + v₀ᵧt − ½gt²</div><div class='result'>Trajectoire parabolique (vₓ constant, vᵧ variable)</div>` },
+            { q: "Mouvement circulaire uniforme", a: `<div class='step'>Vitesse angulaire ω = 2π/T &nbsp;|&nbsp; v = Rω</div><div class='step'>Accélération centripète : a = v²/R = Rω² (vers le centre)</div><div class='result'>Force centripète : F = mv²/R (ne fait pas de travail)</div>` },
+        ]
+    },
+    ondes: {
+        name: "Ondes & Optique",
+        subject: "physique",
+        cards: [
+            { q: "Relation entre λ, f et v pour une onde", a: `<div class='step'>v = λ·f = λ/T</div><div class='step'>λ = longueur d'onde (m) &nbsp;|&nbsp; f = fréquence (Hz) &nbsp;|&nbsp; T = période (s)</div><div class='result'>Lumière dans le vide : v = c = 3×10⁸ m/s</div>` },
+            { q: "Interférences : maxima et minima", a: `<div class='step'>Frange brillante : δ = kλ</div><div class='step'>Frange sombre : δ = (2k+1)λ/2</div><div class='result'>Interfrange Young : i = λD/a</div>` },
+            { q: "Lentille convergente : relation de conjugaison", a: `<div class='step'>1/OA' − 1/OA = 1/f'</div><div class='step'>Grandissement : γ = OA'/OA</div><div class='result'>γ < 0 → image renversée &nbsp;|&nbsp; OA' > 0 → image réelle</div>` },
+        ]
+    },
+    circuits: {
+        name: "Circuits RC",
+        subject: "physique",
+        cards: [
+            { q: "Charge du condensateur – formule", a: `<div class='step'>u_C(t) = E(1 − e^(−t/τ)) &nbsp;avec τ = RC</div><div class='step'>À t=τ : u_C ≈ 0,63 E</div><div class='result'>Régime permanent (t≫τ) : u_C = E</div>` },
+            { q: "Énergie stockée dans un condensateur", a: `<div class='step'>W = ½C·U²</div><div class='step'>C en Farads, U en Volts → W en Joules</div><div class='result'>Le condensateur restitue cette énergie lors de la décharge</div>` },
+        ]
+    },
+    gazEnergie: {
+        name: "Gaz parfait",
+        subject: "physique",
+        cards: [
+            { q: "Loi des gaz parfaits", a: `<div class='step'>PV = nRT</div><div class='step'>P en Pa, V en m³, n en mol, T en K (T_K = T_°C + 273)</div><div class='result'>R = 8,314 J·mol⁻¹·K⁻¹ &nbsp;(à mémoriser !)</div>` },
+            { q: "1er principe de la thermodynamique", a: `<div class='step'>ΔU = W + Q</div><div class='step'>W = travail reçu par le système (W < 0 si le gaz se détend)</div><div class='result'>Isochore (V=cste) : W=0 → ΔU = Q</div>` },
+        ]
+    }
+};
+
+// ── STATE ──
+let currentSubj = "all";
+let currentCh = "all";
+let deck = [];
+let idx = 0;
+let flipped = false;
+let mastered = new Set(JSON.parse(sessionStorage.getItem("fc_mastered") || "[]"));
+
+function buildDeck() {
+    deck = [];
+    for (const [key, ch] of Object.entries(chaptersData)) {
+        if (currentSubj !== "all" && ch.subject !== currentSubj) continue;
+        if (currentCh !== "all" && currentCh !== key) continue;
+        ch.cards.forEach((c, i) => deck.push({ ...c, chapterId: key, chapterName: ch.name, subject: ch.subject, uid: key+"_"+i }));
+    }
+    idx = 0;
+    flipped = false;
+}
+
+function renderCard() {
+    if (!deck.length) return;
+    const card = deck[idx];
+    const inner = document.getElementById("cardInner");
+    inner.classList.toggle("flipped", flipped);
+
+    document.getElementById("questionText").innerHTML = card.q;
+    document.getElementById("answerText").innerHTML = card.a;
+    document.getElementById("subjectBadge").textContent = card.subject === "maths" ? "🧮 Maths" : "⚛️ Physique";
+    document.getElementById("subjectBadge2").textContent = card.subject === "maths" ? "🧮 Maths" : "⚛️ Physique";
+    document.getElementById("subjectBadge").className = "card-badge " + card.subject;
+    document.getElementById("subjectBadge2").className = "card-badge " + card.subject;
+    document.getElementById("chapterName").textContent = card.chapterName;
+    document.getElementById("counterText").textContent = `Carte ${idx+1} / ${deck.length}`;
+
+    // Rating controls
+    document.getElementById("mainControls").style.display = flipped ? "none" : "flex";
+    document.getElementById("ratingControls").style.display = flipped ? "flex" : "none";
+
+    // Progress dots (max 20 visible)
+    const dots = document.getElementById("progressDots");
+    const maxDots = Math.min(deck.length, 20);
+    dots.innerHTML = Array.from({length: maxDots}, (_, i) => {
+        const realIdx = Math.floor(i * deck.length / maxDots);
+        const uid = deck[realIdx]?.uid;
+        let cls = "";
+        if (realIdx === idx) cls = "current";
+        else if (uid && mastered.has(uid)) cls = "done";
+        return `<div class="progress-dot ${cls}"></div>`;
+    }).join("");
+}
+
+window.flip = function() {
+    flipped = !flipped;
+    renderCard();
+};
+
+window.next = function() {
+    idx = (idx + 1) % deck.length;
+    flipped = false;
+    renderCard();
+};
+
+window.prev = function() {
+    idx = (idx - 1 + deck.length) % deck.length;
+    flipped = false;
+    renderCard();
+};
+
+window.rateCard = function(good) {
+    const uid = deck[idx].uid;
+    if (good) mastered.add(uid);
+    else mastered.delete(uid);
+    sessionStorage.setItem("fc_mastered", JSON.stringify([...mastered]));
+    next();
+};
+
+window.shuffle = function() {
+    for (let i = deck.length-1; i > 0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    idx = 0; flipped = false;
+    renderCard();
+};
+
+window.resetAll = function() {
+    mastered.clear();
+    sessionStorage.removeItem("fc_mastered");
+    renderCard();
+};
+
+// Click card to flip
+document.getElementById("cardInner").addEventListener("click", flip);
+
+// ── FILTERS ──
+function buildChapterFilters() {
+    const wrap = document.getElementById("chapterFilters");
+    wrap.innerHTML = `<button class="filter-btn active-ch" data-ch="all">Tous</button>` +
+        Object.entries(chaptersData).map(([key, ch]) =>
+            `<button class="filter-btn" data-ch="${key}">${ch.subject === "maths" ? "🧮" : "⚛️"} ${ch.name}</button>`
+        ).join('');
+
+    wrap.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            wrap.querySelectorAll(".filter-btn").forEach(b => { b.className = "filter-btn"; });
+            btn.className = "filter-btn active-ch";
+            currentCh = btn.dataset.ch;
+            buildDeck();
+            renderCard();
+        });
+    });
+}
+
+// Subject filter
+document.querySelectorAll(".filter-btn[data-subj]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn[data-subj]").forEach(b => { b.className = "filter-btn"; });
+        const s = btn.dataset.subj;
+        btn.className = s === "all" ? "filter-btn active-all" : `filter-btn active-${s}`;
+        currentSubj = s;
+        currentCh = "all";
+        // Update chapter filters
+        document.querySelectorAll("#chapterFilters .filter-btn").forEach(b => {
+            const ch = b.dataset.ch;
+            if (ch === "all") { b.style.display = ""; return; }
+            const chap = chaptersData[ch];
+            b.style.display = (s === "all" || chap.subject === s) ? "" : "none";
+        });
+        document.querySelector("#chapterFilters .filter-btn[data-ch='all']").className = "filter-btn active-ch";
+        buildDeck();
+        renderCard();
+    });
+});
+
+// Keyboard
+document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") next();
+    else if (e.key === "ArrowLeft") prev();
+    else if (e.key === " ") { e.preventDefault(); flip(); }
+    else if (e.key === "y") rateCard(true);
+    else if (e.key === "n") rateCard(false);
+});
+
+// INIT
+buildChapterFilters();
+buildDeck();
+renderCard();
+</script>
+</body>
+</html>

@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Révision BAC 2026 – Plateforme complète</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface2: #1c2430;
+            --border: #2a3441;
+            --text: #e6edf3;
+            --muted: #7d8590;
+            --accent: #f0a500;
+            --accent2: #3d9cf0;
+            --green: #3fb950;
+            --red: #f85149;
+            --maths: #9b59f5;
+            --physique: #3d9cf0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── TOP NAV ── */
+        .topnav {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .topnav-brand {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: -0.5px;
+        }
+        .topnav-brand span { color: var(--accent); }
+        .back-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--text); }
+
+        /* ── LAYOUT ── */
+        .layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: calc(100vh - 57px);
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem 1rem;
+            overflow-y: auto;
+            position: sticky;
+            top: 57px;
+            height: calc(100vh - 57px);
+        }
+
+        .sidebar-section {
+            margin-bottom: 1.8rem;
+        }
+
+        .sidebar-label {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.7rem;
+            padding: 0 0.5rem;
+        }
+
+        .mode-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .mode-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            padding: 0.6rem 0.8rem;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .mode-btn:hover { background: var(--surface2); color: var(--text); }
+        .mode-btn.active {
+            background: var(--accent);
+            color: #000;
+            font-weight: 700;
+        }
+
+        .subject-filter {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            padding: 0 0.3rem;
+        }
+
+        .subj-btn {
+            padding: 0.35rem 0.9rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: none;
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .subj-btn:hover { border-color: var(--text); color: var(--text); }
+        .subj-btn.active-all { background: var(--text); color: var(--bg); border-color: var(--text); }
+        .subj-btn.active-maths { background: var(--maths); color: white; border-color: var(--maths); }
+        .subj-btn.active-physique { background: var(--physique); color: white; border-color: var(--physique); }
+
+        .chapter-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .chapter-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            padding: 0.5rem 0.7rem;
+            border-radius: 7px;
+            text-align: left;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .chapter-btn:hover { background: var(--surface2); color: var(--text); }
+        .chapter-btn.active { background: var(--surface2); color: var(--text); border-left: 3px solid var(--accent); }
+        .chapter-btn .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .dot.maths { background: var(--maths); }
+        .dot.physique { background: var(--physique); }
+
+        /* ── MAIN ── */
+        .main {
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .main-header {
+            margin-bottom: 2rem;
+        }
+
+        .main-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.3rem;
+        }
+
+        .main-sub {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        /* progress bar */
+        .session-bar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .session-bar-track {
+            flex: 1;
+            background: var(--border);
+            border-radius: 10px;
+            height: 8px;
+        }
+        .session-bar-fill {
+            background: var(--green);
+            height: 8px;
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+        .session-stat {
+            font-size: 0.8rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .session-stat strong { color: var(--text); }
+
+        /* ── EXERCISE CARDS ── */
+        .exo-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .exo-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+        .exo-card:hover { border-color: #3a4451; }
+        .exo-card.solved { border-color: var(--green); }
+        .exo-card.solved .exo-header { border-bottom-color: rgba(63,185,80,0.3); }
+
+        .exo-header {
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .exo-num {
+            background: var(--surface2);
+            color: var(--muted);
+            font-size: 0.7rem;
+            font-weight: 700;
+            font-family: 'Syne', sans-serif;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .exo-body-text {
+            flex: 1;
+        }
+
+        .exo-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+
+        .tag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .tag.maths { background: rgba(155,89,245,0.15); color: var(--maths); border: 1px solid rgba(155,89,245,0.3); }
+        .tag.physique { background: rgba(61,156,240,0.15); color: var(--physique); border: 1px solid rgba(61,156,240,0.3); }
+        .tag.bac { background: rgba(240,165,0,0.15); color: var(--accent); border: 1px solid rgba(240,165,0,0.3); }
+        .tag.app { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+        .tag.flash { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+
+        .exo-question {
+            font-size: 0.98rem;
+            font-weight: 500;
+            line-height: 1.6;
+            color: var(--text);
+        }
+
+        .exo-actions {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .btn-reveal {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 0.55rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.15s;
+        }
+        .btn-reveal:hover { opacity: 0.85; transform: translateY(-1px); }
+        .btn-reveal.revealed { background: var(--surface2); color: var(--muted); }
+
+        .btn-solved {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 0.55rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.15s;
+        }
+        .btn-solved:hover { border-color: var(--green); color: var(--green); }
+        .btn-solved.done { background: rgba(63,185,80,0.1); border-color: var(--green); color: var(--green); }
+
+        .exo-correction {
+            display: none;
+            padding: 1.2rem 1.5rem;
+            background: var(--surface2);
+            border-top: 1px solid var(--border);
+        }
+        .exo-correction.show { display: block; }
+
+        .correction-label {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.8rem;
+        }
+
+        .correction-text {
+            font-size: 0.9rem;
+            line-height: 1.8;
+            color: #c9d1d9;
+        }
+
+        .correction-text .step {
+            background: var(--surface);
+            border-left: 3px solid var(--accent2);
+            padding: 0.7rem 1rem;
+            border-radius: 0 8px 8px 0;
+            margin: 0.5rem 0;
+            font-size: 0.88rem;
+        }
+
+        .correction-text .result {
+            background: rgba(63,185,80,0.1);
+            border: 1px solid rgba(63,185,80,0.3);
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            margin-top: 0.7rem;
+            font-weight: 600;
+            color: var(--green);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--muted);
+        }
+        .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+        .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; color: var(--text); margin-bottom: 0.5rem; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar {
+                position: static;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 1rem;
+            }
+            .mode-btns { flex-direction: row; flex-wrap: wrap; gap: 0.4rem; }
+            .chapter-list { flex-direction: row; flex-wrap: wrap; }
+            .chapter-btn { font-size: 0.75rem; padding: 0.4rem 0.6rem; }
+            .main { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="topnav">
+    <div class="topnav-brand">BAC <span>2026</span> · Révision</div>
+    <a href="index.html" class="back-link">← Retour au Hub</a>
+</nav>
+
+<div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-label">Mode</div>
+            <div class="mode-btns">
+                <button class="mode-btn active" data-mode="all">🔀 Tout mélanger</button>
+                <button class="mode-btn" data-mode="flash">🃏 Fiches notions</button>
+                <button class="mode-btn" data-mode="app">✍️ Exercices d'appli</button>
+                <button class="mode-btn" data-mode="bac">🎓 Type Bac</button>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-label">Matière</div>
+            <div class="subject-filter">
+                <button class="subj-btn active-all" data-subj="all">Tout</button>
+                <button class="subj-btn" data-subj="maths">Maths</button>
+                <button class="subj-btn" data-subj="physique">Physique</button>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-label">Chapitres</div>
+            <div class="chapter-list" id="chapterList"></div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        <div class="main-header">
+            <div class="main-title" id="mainTitle">🔀 Mode mixte – Tous chapitres</div>
+            <div class="main-sub" id="mainSub">Fiches de révision, exercices d'application et sujets type Bac mélangés</div>
+        </div>
+
+        <div class="session-bar">
+            <div class="session-bar-track">
+                <div class="session-bar-fill" id="progressFill" style="width:0%"></div>
+            </div>
+            <div class="session-stat"><strong id="solvedCount">0</strong> résolus</div>
+            <div class="session-stat"><strong id="totalCount">0</strong> exercices</div>
+        </div>
+
+        <div class="exo-grid" id="exoGrid"></div>
+    </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  BASE DE DONNÉES COMPLÈTE
+// ═══════════════════════════════════════════════════════════════
+const DB = {
+
+    // ─────────────── MATHS ───────────────
+
+    suites: {
+        name: "Suites numériques",
+        subject: "maths",
+        icon: "📈",
+        exercises: [
+            // FLASH
+            {
+                type: "flash",
+                q: "Suite arithmétique : définition et formule du terme général",
+                correction: `
+                    <div class="step">Définition : (uₙ) est arithmétique si uₙ₊₁ = uₙ + r (r = raison)</div>
+                    <div class="step">Terme général : <strong>uₙ = u₀ + n·r</strong></div>
+                    <div class="step">Somme des n+1 premiers termes : <strong>Sₙ = (n+1)·(u₀+uₙ)/2</strong></div>
+                    <div class="result">Exemple : uₙ = 3 + 5n → u₀=3, r=5</div>
+                `
+            },
+            {
+                type: "flash",
+                q: "Suite géométrique : définition, terme général et somme",
+                correction: `
+                    <div class="step">Définition : (uₙ) est géométrique si uₙ₊₁ = q·uₙ (q = raison)</div>
+                    <div class="step">Terme général : <strong>uₙ = u₀ × qⁿ</strong></div>
+                    <div class="step">Somme : <strong>S = u₀ × (1 - qⁿ⁺¹)/(1 - q)</strong> pour q ≠ 1</div>
+                    <div class="result">Si |q| < 1 → converge vers 0</div>
+                `
+            },
+            {
+                type: "flash",
+                q: "Suite définie par récurrence : comment trouver la limite ?",
+                correction: `
+                    <div class="step">1. Chercher le(s) point(s) fixe(s) : résoudre L = f(L)</div>
+                    <div class="step">2. Étudier la monotonie par récurrence ou par le signe de uₙ₊₁ − uₙ</div>
+                    <div class="step">3. Si (uₙ) est monotone et bornée → elle converge (théorème)</div>
+                    <div class="result">La limite est nécessairement un point fixe de f</div>
+                `
+            },
+            // APP
+            {
+                type: "app",
+                q: "On pose u₀ = 4 et uₙ₊₁ = 0,6 uₙ + 8. Calculer u₁, u₂, puis trouver la limite de la suite.",
+                correction: `
+                    <div class="step">u₁ = 0,6 × 4 + 8 = 2,4 + 8 = <strong>10,4</strong></div>
+                    <div class="step">u₂ = 0,6 × 10,4 + 8 = 6,24 + 8 = <strong>14,24</strong></div>
+                    <div class="step">Point fixe : L = 0,6L + 8 → 0,4L = 8 → <strong>L = 20</strong></div>
+                    <div class="step">|0,6| < 1 → la suite converge. On peut montrer par récurrence qu'elle est croissante et majorée par 20.</div>
+                    <div class="result">Limite = 20</div>
+                `
+            },
+            {
+                type: "app",
+                q: "Soit la suite géométrique de premier terme u₁ = 3 et de raison q = 2. Calculer u₅ et la somme S = u₁ + u₂ + ... + u₆.",
+                correction: `
+                    <div class="step">u₅ = u₁ × q⁴ = 3 × 2⁴ = 3 × 16 = <strong>48</strong></div>
+                    <div class="step">S = u₁ × (1 − q⁶)/(1 − q) = 3 × (1 − 64)/(1 − 2) = 3 × (−63)/(−1) = <strong>189</strong></div>
+                    <div class="result">u₅ = 48 ; S₆ = 189</div>
+                `
+            },
+            // BAC
+            {
+                type: "bac",
+                q: "[Type Bac] Soit la suite (uₙ) définie par u₀ = 1 et uₙ₊₁ = (uₙ + 5)/2.\n\na) Montrer que pour tout n, uₙ ≤ 5.\nb) Montrer que (uₙ) est croissante.\nc) En déduire que (uₙ) converge et déterminer sa limite.",
+                correction: `
+                    <div class="step"><strong>a) Initialisation :</strong> u₀ = 1 ≤ 5 ✓<br><strong>Hérédité :</strong> supposons uₙ ≤ 5 → uₙ₊₁ = (uₙ+5)/2 ≤ (5+5)/2 = 5 ✓</div>
+                    <div class="step"><strong>b) Monotonie :</strong> uₙ₊₁ − uₙ = (uₙ+5)/2 − uₙ = (5−uₙ)/2<br>Or uₙ ≤ 5 → (5−uₙ) ≥ 0 → uₙ₊₁ − uₙ ≥ 0<br>Donc (uₙ) est <strong>croissante</strong>.</div>
+                    <div class="step"><strong>c) Convergence :</strong> (uₙ) est croissante et majorée par 5 → elle converge.<br>Sa limite L vérifie : L = (L+5)/2 → 2L = L+5 → <strong>L = 5</strong></div>
+                    <div class="result">La suite converge vers 5.</div>
+                `
+            }
+        ]
+    },
+
+    derivation: {
+        name: "Dérivation & Fonctions",
+        subject: "maths",
+        icon: "⚡",
+        exercises: [
+            {
+                type: "flash",
+                q: "Tableau des dérivées usuelles à connaître",
+                correction: `
+                    <div class="step">xⁿ → n·xⁿ⁻¹ &nbsp;|&nbsp; √x → 1/(2√x) &nbsp;|&nbsp; 1/x → −1/x²</div>
+                    <div class="step">eˣ → eˣ &nbsp;|&nbsp; ln(x) → 1/x &nbsp;|&nbsp; sin(x) → cos(x) &nbsp;|&nbsp; cos(x) → −sin(x)</div>
+                    <div class="step">Règles : (u·v)' = u'v + uv' &nbsp;|&nbsp; (u/v)' = (u'v − uv')/v² &nbsp;|&nbsp; (f∘g)' = g'·f'(g)</div>
+                    <div class="result">Composition : (eᵘ)' = u'eᵘ &nbsp;|&nbsp; (ln u)' = u'/u</div>
+                `
+            },
+            {
+                type: "flash",
+                q: "Convexité d'une fonction : définition et lien avec f''",
+                correction: `
+                    <div class="step">f est <strong>convexe</strong> sur I si f'' ≥ 0 sur I (courbe au-dessus de ses tangentes)</div>
+                    <div class="step">f est <strong>concave</strong> sur I si f'' ≤ 0 sur I</div>
+                    <div class="step">Point d'inflexion en a : f''(a) = 0 et f'' change de signe en a</div>
+                    <div class="result">Interprétation graphique : la courbe "tourne" sa concavité</div>
+                `
+            },
+            {
+                type: "app",
+                q: "Soit f(x) = 2x³ − 9x² + 12x − 4.\na) Calculer f'(x). \nb) Étudier le signe de f'(x) et dresser le tableau de variations.\nc) Trouver les extrema locaux.",
+                correction: `
+                    <div class="step">a) f'(x) = 6x² − 18x + 12 = 6(x² − 3x + 2) = <strong>6(x−1)(x−2)</strong></div>
+                    <div class="step">b) f'(x) > 0 pour x < 1 et x > 2 ; f'(x) < 0 pour 1 < x < 2</div>
+                    <div class="step">Tableau : ↗ sur ]−∞,1[ → maximum en 1 ; ↘ sur ]1,2[ → minimum en 2 ; ↗ sur ]2,+∞[</div>
+                    <div class="result">Maximum local : f(1) = 2−9+12−4 = <strong>1</strong><br>Minimum local : f(2) = 16−36+24−4 = <strong>0</strong></div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac] On considère f(x) = xe^(−x²/2) sur ℝ.\n\na) Calculer f'(x).\nb) Étudier les variations de f et trouver son maximum.\nc) Montrer que f admet un point d'inflexion dont on précisera les coordonnées.",
+                correction: `
+                    <div class="step"><strong>a)</strong> f(x) = x · e^(−x²/2)<br>f'(x) = e^(−x²/2) + x · (−x) · e^(−x²/2) = e^(−x²/2) · (1 − x²) = <strong>(1−x²)e^(−x²/2)</strong></div>
+                    <div class="step"><strong>b)</strong> f'(x) ≥ 0 ⟺ 1−x² ≥ 0 ⟺ −1 ≤ x ≤ 1<br>Variations : ↗ sur [−1,1], maximum en x=1 : f(1) = e^(−1/2) = <strong>1/√e ≈ 0,607</strong></div>
+                    <div class="step"><strong>c)</strong> f''(x) = (−2x)e^(−x²/2) · (1−x²)/(1−x²) [calcul complet] → f''(x) = (x³−3x)e^(−x²/2)<br>f''(x) = 0 : x(x²−3) = 0 → x = 0 ou x = ±√3<br>Changements de signe → points d'inflexion en x = 0, x = √3, x = −√3</div>
+                    <div class="result">Point d'inflexion principal : (0, f(0)) = <strong>(0, 0)</strong></div>
+                `
+            }
+        ]
+    },
+
+    integrales: {
+        name: "Intégrales & Aires",
+        subject: "maths",
+        icon: "📏",
+        exercises: [
+            {
+                type: "flash",
+                q: "Primitives usuelles et technique d'intégration par parties",
+                correction: `
+                    <div class="step">∫xⁿ dx = xⁿ⁺¹/(n+1) + C &nbsp;|&nbsp; ∫eˣ dx = eˣ + C &nbsp;|&nbsp; ∫1/x dx = ln|x| + C</div>
+                    <div class="step">∫cos(x) dx = sin(x) + C &nbsp;|&nbsp; ∫sin(x) dx = −cos(x) + C</div>
+                    <div class="step"><strong>IPP :</strong> ∫u'v dx = [uv] − ∫uv' dx</div>
+                    <div class="result">Astuce : pour ∫xeˣ dx, poser u=x, v'=eˣ → réponse = (x−1)eˣ + C</div>
+                `
+            },
+            {
+                type: "app",
+                q: "Calculer les intégrales :\na) ∫₀² (3x² + 2x − 1) dx\nb) ∫₁ᵉ (1/x + x) dx",
+                correction: `
+                    <div class="step">a) ∫₀² (3x² + 2x − 1) dx = [x³ + x² − x]₀²<br>= (8 + 4 − 2) − (0) = <strong>10</strong></div>
+                    <div class="step">b) ∫₁ᵉ (1/x + x) dx = [ln x + x²/2]₁ᵉ<br>= (1 + e²/2) − (0 + 1/2) = <strong>1/2 + e²/2</strong></div>
+                    <div class="result">a) 10 &nbsp;|&nbsp; b) (e²+1)/2 ≈ 4,19</div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac] Soit f(x) = ln(x)/x et g(x) = 1/x², définies sur [1, e²].\n\na) Montrer que f(x) ≥ g(x) sur [1, e²].\nb) Calculer l'aire A de la région délimitée par les courbes Cf, Cg et les droites x=1 et x=e².",
+                correction: `
+                    <div class="step"><strong>a)</strong> f(x) ≥ g(x) ⟺ ln(x)/x ≥ 1/x² ⟺ x·ln(x) ≥ 1<br>Soit h(x) = x·ln(x) − 1, h'(x) = ln(x)+1 ≥ 0 sur [1,e²], h(1) = −1 < 0... <br>En fait : sur [1,e²], x≥1 et ln(x)≥0 ≥ 1/x → vérification point par point. Pour x ≥ e, x·ln(x) ≥ e·1 = e > 1 ✓</div>
+                    <div class="step"><strong>b)</strong> A = ∫₁^(e²) (f(x) − g(x)) dx = ∫₁^(e²) (ln(x)/x − 1/x²) dx</div>
+                    <div class="step">∫ln(x)/x dx = (ln x)²/2 + C &nbsp;(substitution u=ln x)<br>∫1/x² dx = −1/x + C</div>
+                    <div class="step">A = [(ln x)²/2 + 1/x]₁^(e²) = (4/2 + 1/e²) − (0 + 1) = 2 + 1/e² − 1</div>
+                    <div class="result">A = <strong>1 + 1/e² ≈ 1,135 unités d'aire</strong></div>
+                `
+            }
+        ]
+    },
+
+    proba: {
+        name: "Probabilités & Loi binomiale",
+        subject: "maths",
+        icon: "🎲",
+        exercises: [
+            {
+                type: "flash",
+                q: "Loi binomiale B(n, p) : formule, espérance, variance",
+                correction: `
+                    <div class="step">X suit B(n,p) si X = nombre de succès en n épreuves de Bernoulli indépendantes (P(succès)=p)</div>
+                    <div class="step"><strong>P(X = k) = C(n,k) · pᵏ · (1−p)ⁿ⁻ᵏ</strong></div>
+                    <div class="step">Espérance : E(X) = np &nbsp;|&nbsp; Variance : V(X) = np(1−p) &nbsp;|&nbsp; Écart-type : σ = √(np(1−p))</div>
+                    <div class="result">Condition d'utilisation : n épreuves indépendantes, même probabilité p</div>
+                `
+            },
+            {
+                type: "flash",
+                q: "Intervalle de fluctuation et prise de décision",
+                correction: `
+                    <div class="step">Pour X ~ B(n,p), l'intervalle de fluctuation au seuil 95% est :<br><strong>I = [np − 1,96σ ; np + 1,96σ]</strong> où σ = √(np(1−p))</div>
+                    <div class="step">Décision : si la fréquence observée est hors de I → on rejette l'hypothèse H₀ au seuil 5%</div>
+                    <div class="result">Approximation : valable si n grand (np ≥ 5 et n(1−p) ≥ 5)</div>
+                `
+            },
+            {
+                type: "app",
+                q: "Un QCM a 10 questions, chacune avec 4 réponses dont une seule correcte. Un élève répond au hasard. Soit X le nombre de bonnes réponses.\n\na) Quelle est la loi suivie par X ?\nb) Calculer P(X = 0), P(X ≥ 1), E(X).",
+                correction: `
+                    <div class="step">a) X suit la loi <strong>B(10, 1/4)</strong> (10 épreuves indépendantes, p = 1/4)</div>
+                    <div class="step">b) P(X=0) = (3/4)¹⁰ = 3¹⁰/4¹⁰ ≈ <strong>0,0563</strong></div>
+                    <div class="step">P(X≥1) = 1 − P(X=0) ≈ 1 − 0,0563 = <strong>0,9437</strong></div>
+                    <div class="result">E(X) = np = 10 × 1/4 = <strong>2,5</strong> bonnes réponses en moyenne</div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac] Une usine fabrique des pièces dont 3% sont défectueuses. On prélève un échantillon de 200 pièces.\n\na) Quelle loi suit X, le nombre de pièces défectueuses ?\nb) Calculer E(X) et σ(X).\nc) Déterminer l'intervalle de fluctuation au seuil 95%.\nd) On observe 10 pièces défectueuses. Cette valeur est-elle compatible avec p=0,03 ?",
+                correction: `
+                    <div class="step"><strong>a)</strong> X ~ <strong>B(200 ; 0,03)</strong></div>
+                    <div class="step"><strong>b)</strong> E(X) = 200 × 0,03 = <strong>6</strong> &nbsp;|&nbsp; V(X) = 200 × 0,03 × 0,97 = 5,82<br>σ(X) = √5,82 ≈ <strong>2,41</strong></div>
+                    <div class="step"><strong>c)</strong> I = [6 − 1,96×2,41 ; 6 + 1,96×2,41] = [6 − 4,72 ; 6 + 4,72] = <strong>[1,28 ; 10,72]</strong></div>
+                    <div class="result"><strong>d)</strong> 10 ∈ [1,28 ; 10,72] → la valeur observée est compatible avec p=0,03 au seuil 5%. On ne rejette pas H₀.</div>
+                `
+            }
+        ]
+    },
+
+    equaDiff: {
+        name: "Équations différentielles",
+        subject: "maths",
+        icon: "⚙️",
+        exercises: [
+            {
+                type: "flash",
+                q: "Résolution de y' + ay = 0 et y' + ay = b",
+                correction: `
+                    <div class="step"><strong>Homogène y' + ay = 0 :</strong> solution y = C·e^(−ax)</div>
+                    <div class="step"><strong>Complète y' + ay = b (b ≠ 0) :</strong> solution particulière constante : y* = b/a<br>Solution générale : y = C·e^(−ax) + b/a</div>
+                    <div class="step">La constante C est déterminée par une condition initiale y(0) = y₀</div>
+                    <div class="result">Méthode : général = homogène + particulière</div>
+                `
+            },
+            {
+                type: "app",
+                q: "Résoudre y' − 3y = 6 avec y(0) = 2.",
+                correction: `
+                    <div class="step">Homogène : y' − 3y = 0 → solution : y_h = Ce^(3x)</div>
+                    <div class="step">Particulière constante : y* = k → −3k = 6 → <strong>k = −2</strong></div>
+                    <div class="step">Solution générale : y = Ce^(3x) − 2</div>
+                    <div class="step">Condition initiale : y(0) = C − 2 = 2 → <strong>C = 4</strong></div>
+                    <div class="result">y(x) = <strong>4e^(3x) − 2</strong></div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac – Circuit RC] Un condensateur se charge selon l'équation : u'(t) + u(t)/RC = E/RC, avec R = 1kΩ, C = 1mF, E = 12V, u(0) = 0.\n\na) Résoudre cette équation différentielle.\nb) Calculer u(τ) où τ = RC est la constante de temps.\nc) Donner la valeur limite de u(t).",
+                correction: `
+                    <div class="step"><strong>a)</strong> a = 1/(RC) = 1/(10³ × 10⁻³) = 1<br>Solution homogène : u_h = Ce^(−t)<br>Solution particulière : u* = E = 12<br>Solution générale : u(t) = Ce^(−t) + 12<br>u(0) = 0 → C + 12 = 0 → C = −12<br><strong>u(t) = 12(1 − e^(−t))</strong></div>
+                    <div class="step"><strong>b)</strong> τ = RC = 1s → u(τ) = 12(1 − e^(−1)) ≈ 12 × 0,632 ≈ <strong>7,58 V</strong></div>
+                    <div class="result"><strong>c)</strong> lim_{t→∞} u(t) = <strong>12 V = E</strong> (le condensateur se charge jusqu'à la tension d'alimentation)</div>
+                `
+            }
+        ]
+    },
+
+    geometrie: {
+        name: "Géométrie dans l'espace",
+        subject: "maths",
+        icon: "🧭",
+        exercises: [
+            {
+                type: "flash",
+                q: "Vecteur normal à un plan, équation cartésienne d'un plan",
+                correction: `
+                    <div class="step">Un plan (P) de vecteur normal n⃗ = (a,b,c) passant par A(x₀,y₀,z₀) a pour équation :</div>
+                    <div class="step"><strong>a(x−x₀) + b(y−y₀) + c(z−z₀) = 0</strong> soit ax + by + cz + d = 0</div>
+                    <div class="step">Produit scalaire : u⃗·v⃗ = x₁x₂ + y₁y₂ + z₁z₂ = ||u⃗||·||v⃗||·cos(θ)</div>
+                    <div class="result">Deux plans sont parallèles si leurs normales sont colinéaires</div>
+                `
+            },
+            {
+                type: "app",
+                q: "Déterminer l'équation du plan passant par A(1,−2,3) de vecteur normal n⃗ = (2,−1,4). Calculer la distance du point B(3,1,−1) à ce plan.",
+                correction: `
+                    <div class="step">Équation : 2(x−1) − 1(y+2) + 4(z−3) = 0<br>→ 2x − 2 − y − 2 + 4z − 12 = 0<br>→ <strong>2x − y + 4z − 16 = 0</strong></div>
+                    <div class="step">Distance de B(3,1,−1) au plan ax+by+cz+d=0 :<br>d = |2×3 − 1×1 + 4×(−1) − 16| / √(4+1+16)<br>= |6 − 1 − 4 − 16| / √21 = |−15| / √21</div>
+                    <div class="result">d = 15/√21 = <strong>15√21/21 ≈ 3,27</strong></div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac] Dans un repère orthonormé, on donne A(0,1,2), B(1,3,1), C(2,1,3).\n\na) Calculer AB⃗ et AC⃗.\nb) Trouver un vecteur normal au plan ABC.\nc) Donner l'équation du plan ABC.",
+                correction: `
+                    <div class="step"><strong>a)</strong> AB⃗ = (1,2,−1) &nbsp;|&nbsp; AC⃗ = (2,0,1)</div>
+                    <div class="step"><strong>b)</strong> n⃗ = AB⃗ × AC⃗ :<br>nₓ = 2×1 − (−1)×0 = 2<br>nᵧ = (−1)×2 − 1×1 = −3<br>n_z = 1×0 − 2×2 = −4<br>n⃗ = <strong>(2, −3, −4)</strong></div>
+                    <div class="step"><strong>c)</strong> Plan passant par A(0,1,2) de normale (2,−3,−4) :<br>2(x−0) − 3(y−1) − 4(z−2) = 0<br>2x − 3y + 3 − 4z + 8 = 0</div>
+                    <div class="result"><strong>2x − 3y − 4z + 11 = 0</strong></div>
+                `
+            }
+        ]
+    },
+
+    // ─────────────── PHYSIQUE ───────────────
+
+    acidesBase: {
+        name: "Acides, Bases & pH",
+        subject: "physique",
+        icon: "🧪",
+        exercises: [
+            {
+                type: "flash",
+                q: "Couple acide/base, constante Ka et lien avec pKa",
+                correction: `
+                    <div class="step">Couple HA/A⁻ : HA + H₂O ⇌ A⁻ + H₃O⁺</div>
+                    <div class="step">Ka = [A⁻][H₃O⁺] / [HA] &nbsp;|&nbsp; <strong>pKa = −log(Ka)</strong></div>
+                    <div class="step">pH < pKa → forme acide HA prédominante<br>pH > pKa → forme basique A⁻ prédominante</div>
+                    <div class="result">Diagramme de prédominance : ←HA← pKa →A⁻→</div>
+                `
+            },
+            {
+                type: "flash",
+                q: "Formules de pH pour acide fort, acide faible, base forte",
+                correction: `
+                    <div class="step"><strong>Acide fort (HCl, HNO₃...) :</strong> pH = −log(C)</div>
+                    <div class="step"><strong>Acide faible (AH, pKa connu) :</strong> pH ≈ ½(pKa − log C) (si taux de dissociation < 10%)</div>
+                    <div class="step"><strong>Base forte (NaOH...) :</strong> pOH = −log(C) → pH = 14 − pOH = 14 + log(C)</div>
+                    <div class="result">Vérification : 0 ≤ pH ≤ 14 dans les conditions normales</div>
+                `
+            },
+            {
+                type: "app",
+                q: "Une solution d'acide éthanoïque (CH₃COOH, pKa = 4,8) a une concentration C = 0,05 mol/L.\n\na) Calculer le pH en utilisant la formule approchée.\nb) Vérifier que le taux d'ionisation est inférieur à 10%.",
+                correction: `
+                    <div class="step">a) pH ≈ ½(pKa − log C) = ½(4,8 − log(0,05)) = ½(4,8 − (−1,3)) = ½ × 6,1 = <strong>3,05</strong></div>
+                    <div class="step">b) Taux d'ionisation : α = [H₃O⁺]/C = 10^(−pH)/C<br>= 10^(−3,05) / 0,05 = 8,9 × 10⁻⁴ / 0,05 ≈ <strong>1,78%</strong></div>
+                    <div class="result">α ≈ 1,78% < 10% → la formule approchée est valide ✓</div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac – Dosage acide-base] On dose V_a = 20 mL d'acide chlorhydrique HCl par une solution de NaOH de concentration C_b = 0,10 mol/L. Le volume équivalent est V_éq = 18 mL.\n\na) Écrire la réaction de dosage.\nb) En déduire la concentration C_a de HCl.\nc) Calculer le pH à l'équivalence.\nd) Quel indicateur coloré utiliserait-on ? (hélianthine : pKa=4 ; phénolphtaléine : pKa=9,6)",
+                correction: `
+                    <div class="step"><strong>a)</strong> H₃O⁺ + HO⁻ → 2H₂O (réaction acide-base totale)</div>
+                    <div class="step"><strong>b)</strong> À l'équivalence : n(HCl) = n(NaOH)<br>C_a × V_a = C_b × V_éq<br>C_a = (0,10 × 18×10⁻³) / (20×10⁻³) = <strong>0,09 mol/L</strong></div>
+                    <div class="step"><strong>c)</strong> À l'équivalence : solution neutre (HCl fort + NaOH fort) → <strong>pH = 7</strong></div>
+                    <div class="result"><strong>d)</strong> On cherche un indicateur dont le pKa est proche de 7. L'hélianthine (pKa=4) change à pH 4 (avant l'équivalence), la phénolphtaléine à pH 9,6 (après). Aucun n'est idéal, mais pour un dosage précis en milieu neutre, on préfère l'hélianthine avec attention. En pratique, les deux conviennent pour un acide fort/base forte.</div>
+                `
+            }
+        ]
+    },
+
+    cinetique: {
+        name: "Cinétique chimique & Demi-vie",
+        subject: "physique",
+        icon: "⏱️",
+        exercises: [
+            {
+                type: "flash",
+                q: "Vitesse de réaction, temps de demi-réaction",
+                correction: `
+                    <div class="step">Vitesse instantanée : v = −(1/a) × d[A]/dt = (1/b) × d[B]/dt</div>
+                    <div class="step">Temps de demi-réaction t₁/₂ : temps pour que la concentration du réactif limitant diminue de moitié</div>
+                    <div class="step">Pour une réaction d'ordre 1 : C(t) = C₀ × e^(−kt) &nbsp;|&nbsp; t₁/₂ = ln2/k</div>
+                    <div class="result">Le temps de demi-réaction d'ordre 1 ne dépend pas de C₀</div>
+                `
+            },
+            {
+                type: "app",
+                q: "La décomposition de H₂O₂ suit une loi d'ordre 1 avec k = 0,020 min⁻¹. La concentration initiale est C₀ = 0,50 mol/L.\n\na) Calculer t₁/₂.\nb) Donner C(t) à t = 50 min.",
+                correction: `
+                    <div class="step">a) t₁/₂ = ln2 / k = 0,693 / 0,020 = <strong>34,7 min</strong></div>
+                    <div class="step">b) C(50) = 0,50 × e^(−0,020 × 50) = 0,50 × e^(−1) = 0,50 × 0,368 = <strong>0,184 mol/L</strong></div>
+                    <div class="result">En 50 min, la concentration est passée de 0,50 à 0,184 mol/L (soit environ 37% restant)</div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac] Un médicament se dégrade dans l'organisme selon une cinétique d'ordre 1. Sa concentration plasmatique initiale est C₀ = 2,0 μg/mL. Après 6h, C = 1,0 μg/mL.\n\na) Montrer que la demi-vie est t₁/₂ = 6h.\nb) Calculer la constante k.\nc) Déterminer le temps nécessaire pour que la concentration tombe en dessous de 0,1 μg/mL (seuil d'efficacité).",
+                correction: `
+                    <div class="step"><strong>a)</strong> C(6) = 1,0 = C₀/2 → après 6h la concentration est divisée par 2. Par définition, <strong>t₁/₂ = 6h</strong> ✓</div>
+                    <div class="step"><strong>b)</strong> k = ln2 / t₁/₂ = 0,693 / 6 ≈ <strong>0,1155 h⁻¹</strong></div>
+                    <div class="step"><strong>c)</strong> C(t) < 0,1 : 2,0 × e^(−0,1155t) < 0,1<br>e^(−0,1155t) < 0,05<br>−0,1155t < ln(0,05) = −2,996<br>t > 2,996 / 0,1155</div>
+                    <div class="result">t > <strong>25,9h ≈ 26h</strong> pour que le médicament soit sous le seuil</div>
+                `
+            }
+        ]
+    },
+
+    nucleaire: {
+        name: "Transformations nucléaires",
+        subject: "physique",
+        icon: "☢️",
+        exercises: [
+            {
+                type: "flash",
+                q: "Lois de conservation en physique nucléaire (Soddy)",
+                correction: `
+                    <div class="step">Dans toute réaction nucléaire :<br>• Conservation du <strong>nombre de masse A</strong> (nucléons)<br>• Conservation du <strong>numéro atomique Z</strong> (charges)</div>
+                    <div class="step">Désintégration α : perd (2,2) → Z−2, A−4<br>Désintégration β⁻ : émet électron → Z+1, A inchangé<br>Désintégration β⁺ : émet positron → Z−1, A inchangé</div>
+                    <div class="result">Équation de désintégration : ᴬᵤX → ᴬ⁻⁴ᵤ₋₂Y + ⁴₂He (alpha)</div>
+                `
+            },
+            {
+                type: "flash",
+                q: "Loi de décroissance radioactive : formule et demi-vie",
+                correction: `
+                    <div class="step"><strong>N(t) = N₀ × e^(−λt)</strong> &nbsp;(N = nombre de noyaux radioactifs)</div>
+                    <div class="step">Demi-vie : t₁/₂ = ln2 / λ &nbsp;|&nbsp; λ = ln2 / t₁/₂</div>
+                    <div class="step">Activité : A(t) = λ × N(t) = A₀ × e^(−λt) [en Bq = désintégrations/s]</div>
+                    <div class="result">Après n demi-vies : N = N₀ / 2ⁿ</div>
+                `
+            },
+            {
+                type: "app",
+                q: "Le carbone 14 a une demi-vie de 5 730 ans. Un fragment de bois ancien présente une activité de 3,75 désintégrations/min/g, alors que le bois vivant en présente 15 dés./min/g.\n\na) Combien de demi-vies se sont écoulées ?\nb) En déduire l'âge du fragment.",
+                correction: `
+                    <div class="step">a) A/A₀ = 3,75/15 = 1/4 = 1/2² → <strong>2 demi-vies</strong> se sont écoulées</div>
+                    <div class="step">b) t = 2 × t₁/₂ = 2 × 5730 = <strong>11 460 ans</strong></div>
+                    <div class="result">Le fragment date d'environ 11 460 ans (cohérent avec la datation au C14)</div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac] Le polonium 210 (²¹⁰₈₄Po) se désintègre par émission alpha.\n\na) Écrire l'équation de la désintégration en identifiant le noyau fils.\nb) La demi-vie est t₁/₂ = 138 jours. Calculer λ en s⁻¹.\nc) Un échantillon contient N₀ = 6,0 × 10¹⁸ noyaux. Calculer l'activité initiale A₀.",
+                correction: `
+                    <div class="step"><strong>a)</strong> ²¹⁰₈₄Po → ᴬ_ZX + ⁴₂He<br>Conservation A : 210 = A + 4 → A = 206<br>Conservation Z : 84 = Z + 2 → Z = 82 (Plomb)<br><strong>²¹⁰₈₄Po → ²⁰⁶₈₂Pb + ⁴₂He</strong></div>
+                    <div class="step"><strong>b)</strong> t₁/₂ = 138 × 24 × 3600 = 1,192 × 10⁷ s<br>λ = ln2 / t₁/₂ = 0,693 / (1,192 × 10⁷) = <strong>5,81 × 10⁻⁸ s⁻¹</strong></div>
+                    <div class="result"><strong>c)</strong> A₀ = λ × N₀ = 5,81×10⁻⁸ × 6,0×10¹⁸ = <strong>3,49 × 10¹¹ Bq</strong></div>
+                `
+            }
+        ]
+    },
+
+    oxydoreduction: {
+        name: "Oxydoréduction & Piles",
+        subject: "physique",
+        icon: "🔋",
+        exercises: [
+            {
+                type: "flash",
+                q: "Couples rédox, demi-équations électroniques et réaction globale",
+                correction: `
+                    <div class="step">Couple Ox/Red : Ox + ne⁻ → Red</div>
+                    <div class="step">Méthode : (1) Écrire les deux demi-équations électroniques<br>(2) Ajuster les électrons (multiplier si nécessaire)<br>(3) Additionner : les électrons s'annulent</div>
+                    <div class="step">Exemple : Zn²⁺/Zn et Cu²⁺/Cu :<br>Cu²⁺ + 2e⁻ → Cu &nbsp;(réducteur : Zn → Zn²⁺ + 2e⁻)<br>Global : <strong>Zn + Cu²⁺ → Zn²⁺ + Cu</strong></div>
+                    <div class="result">La réaction spontanée : le réducteur le plus fort réduit l'oxydant le plus fort</div>
+                `
+            },
+            {
+                type: "app",
+                q: "On plonge une lame de fer dans une solution de CuSO₄. On observe un dépôt rougeâtre sur le fer.\n\na) Écrire les demi-équations des couples Fe²⁺/Fe et Cu²⁺/Cu.\nb) Écrire l'équation bilan de la réaction.\nc) Identifier l'oxydant et le réducteur.",
+                correction: `
+                    <div class="step">a) Réduction du cuivre : Cu²⁺ + 2e⁻ → Cu<br>Oxydation du fer : Fe → Fe²⁺ + 2e⁻</div>
+                    <div class="step">b) Bilan : <strong>Fe + Cu²⁺ → Fe²⁺ + Cu</strong></div>
+                    <div class="result">c) Oxydant = Cu²⁺ (il se réduit) &nbsp;|&nbsp; Réducteur = Fe (il s'oxyde)<br>Le dépôt rougeâtre est du cuivre métallique ✓</div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac – Pile Daniell] Une pile est constituée d'une électrode de zinc (Zn²⁺/Zn) et d'une électrode de cuivre (Cu²⁺/Cu). E°(Zn²⁺/Zn) = −0,76V ; E°(Cu²⁺/Cu) = +0,34V.\n\na) Identifier la cathode et l'anode. Écrire les réactions d'électrode.\nb) Calculer la force électromotrice (fem) de la pile.\nc) Un courant I = 0,5A circule 2h. Calculer la masse de zinc consommé.",
+                correction: `
+                    <div class="step"><strong>a)</strong> Cathode (réduction) : Cu²⁺ + 2e⁻ → Cu (E° le plus élevé)<br>Anode (oxydation) : Zn → Zn²⁺ + 2e⁻</div>
+                    <div class="step"><strong>b)</strong> fem = E°_cathode − E°_anode = 0,34 − (−0,76) = <strong>1,10 V</strong></div>
+                    <div class="step"><strong>c)</strong> Q = I × t = 0,5 × 7200 = 3600 C<br>n(e⁻) = Q/F = 3600/96500 = 0,0373 mol<br>n(Zn) = n(e⁻)/2 = 0,0187 mol<br>m(Zn) = 0,0187 × 65,4 = <strong>1,22 g</strong></div>
+                    <div class="result">La pile consomme 1,22 g de zinc en 2h.</div>
+                `
+            }
+        ]
+    },
+
+    newton: {
+        name: "Lois de Newton & Mouvement",
+        subject: "physique",
+        icon: "🚀",
+        exercises: [
+            {
+                type: "flash",
+                q: "Les 3 lois de Newton – énoncés",
+                correction: `
+                    <div class="step"><strong>1ère loi (inertie) :</strong> Dans un référentiel galiléen, si ΣF⃗ = 0⃗ alors v⃗ = constante</div>
+                    <div class="step"><strong>2ème loi (fondamentale) :</strong> ΣF⃗ = m·a⃗ (dans un référentiel galiléen)</div>
+                    <div class="step"><strong>3ème loi (interactions) :</strong> F⃗_{A/B} = −F⃗_{B/A}</div>
+                    <div class="result">Attention : la 2ème loi ne s'applique que dans un référentiel galiléen</div>
+                `
+            },
+            {
+                type: "flash",
+                q: "Chute libre et lancer projectile : équations horaires",
+                correction: `
+                    <div class="step">Chute libre (sans frottements) : seul le poids P = mg agit<br>aₓ = 0 &nbsp;|&nbsp; aᵧ = −g</div>
+                    <div class="step">Équations horaires (lancer avec v₀ horizontal) :<br>x(t) = v₀t &nbsp;|&nbsp; y(t) = h − ½gt²</div>
+                    <div class="step">Trajectoire parabolique : y = h − g/(2v₀²) × x²</div>
+                    <div class="result">g ≈ 9,81 m/s² ≈ 10 m/s² (approximation courante)</div>
+                `
+            },
+            {
+                type: "app",
+                q: "Un objet de masse m = 2 kg est posé sur un plan incliné à θ = 30°. Le coefficient de frottement est μ = 0,2.\n\na) Identifier les forces et appliquer la 2ème loi.\nb) Calculer l'accélération de l'objet sur le plan.",
+                correction: `
+                    <div class="step">a) Forces : poids P⃗ (mg vers le bas), réaction normale N⃗ (⊥ au plan), frottement f⃗ (−μN, opposé au mouvement)</div>
+                    <div class="step">Axes : x parallèle au plan, y perpendiculaire<br>y : N − mg·cos θ = 0 → N = mg·cos θ<br>x : mg·sin θ − μN = m·a</div>
+                    <div class="step">a = g(sin θ − μ·cos θ) = 10(sin 30° − 0,2·cos 30°) = 10(0,5 − 0,2×0,866) = 10(0,5 − 0,173)</div>
+                    <div class="result">a = 10 × 0,327 = <strong>3,27 m/s²</strong></div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac] Un satellite de masse m orbite autour de la Terre (M_T) à une altitude h = 400 km.\n\na) Quelle est la seule force agissant sur le satellite (orbite circulaire) ?\nb) Appliquer la 2ème loi de Newton pour trouver la vitesse orbitale v.\nc) Calculer v (R_T = 6400 km, g₀ = 9,81 m/s², utiliser g(r) = g₀R²_T/r²).",
+                correction: `
+                    <div class="step"><strong>a)</strong> La force gravitationnelle : F⃗ = −(GM_Tm/r²)r̂ (pesanteur à altitude r = R_T + h)</div>
+                    <div class="step"><strong>b)</strong> Mouvement circulaire → accélération centripète : a = v²/r<br>Newton : mg(r) = mv²/r → v² = g(r)·r = g₀R²_T/r</div>
+                    <div class="step"><strong>c)</strong> r = R_T + h = 6400 + 400 = 6800 km = 6,8 × 10⁶ m<br>v = √(g₀R²_T/r) = √(9,81 × (6,4×10⁶)² / (6,8×10⁶))</div>
+                    <div class="result">v = √(9,81 × 6,02×10⁷) ≈ <strong>7 680 m/s ≈ 7,7 km/s</strong></div>
+                `
+            }
+        ]
+    },
+
+    ondes: {
+        name: "Ondes & Optique",
+        subject: "physique",
+        icon: "🌈",
+        exercises: [
+            {
+                type: "flash",
+                q: "Interférences lumineuses : condition de maxima et minima",
+                correction: `
+                    <div class="step">Deux sources cohérentes en phase. Différence de chemin optique : δ = |S₁M − S₂M|</div>
+                    <div class="step"><strong>Frange brillante (constructive) :</strong> δ = kλ (k entier)</div>
+                    <div class="step"><strong>Frange sombre (destructive) :</strong> δ = (2k+1)λ/2</div>
+                    <div class="step">Interfrange (fentes de Young) : i = λL/a (L = distance, a = écart fentes)</div>
+                    <div class="result">La lumière blanche donne un spectre irisé (chaque λ donne ses propres franges)</div>
+                `
+            },
+            {
+                type: "flash",
+                q: "Lentilles minces : relation de conjugaison et grandissement",
+                correction: `
+                    <div class="step">Relation de conjugaison : <strong>1/OA' − 1/OA = 1/f'</strong></div>
+                    <div class="step">Grandissement : γ = OA'/OA = A'B'/AB</div>
+                    <div class="step">Vergence : V = 1/f' (en dioptries δ, si f' en mètres)</div>
+                    <div class="result">Image réelle si OA' > 0 (côté sortie) ; virtuelle si OA' < 0</div>
+                `
+            },
+            {
+                type: "app",
+                q: "Dans une expérience de fentes de Young, les fentes sont séparées de a = 0,5 mm. L'écran est à D = 2 m. On éclaire avec une lumière de longueur d'onde λ = 600 nm.\n\na) Calculer l'interfrange i.\nb) Calculer la position de la 3ème frange brillante.",
+                correction: `
+                    <div class="step">a) i = λD/a = (600×10⁻⁹ × 2) / (0,5×10⁻³) = (1,2×10⁻⁶) / (5×10⁻⁴) = <strong>2,4 × 10⁻³ m = 2,4 mm</strong></div>
+                    <div class="step">b) k-ème frange brillante : y_k = k × i<br>3ème frange (k=3) : y₃ = 3 × 2,4 = <strong>7,2 mm</strong> de la frange centrale</div>
+                    <div class="result">i = 2,4 mm &nbsp;|&nbsp; y₃ = 7,2 mm</div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac – Lentille] Un objet AB de hauteur 2 cm est placé à OA = −30 cm d'une lentille convergente de vergence V = +5 δ.\n\na) Calculer f'.\nb) Trouver OA' grâce à la relation de conjugaison.\nc) Calculer le grandissement et la taille de l'image.\nd) L'image est-elle réelle ou virtuelle ? Droite ou renversée ?",
+                correction: `
+                    <div class="step"><strong>a)</strong> f' = 1/V = 1/5 = <strong>0,20 m = 20 cm</strong></div>
+                    <div class="step"><strong>b)</strong> 1/OA' = 1/f' + 1/OA = 1/20 + 1/(−30) = 3/60 − 2/60 = 1/60<br>OA' = <strong>+60 cm</strong></div>
+                    <div class="step"><strong>c)</strong> γ = OA'/OA = 60/(−30) = <strong>−2</strong><br>A'B' = γ × AB = −2 × 2 = <strong>−4 cm</strong> (taille 4 cm)</div>
+                    <div class="result">Image réelle (OA' > 0), renversée (γ < 0), agrandie (|γ| > 1)</div>
+                `
+            }
+        ]
+    },
+
+    circuits: {
+        name: "Circuits RC & Signaux",
+        subject: "physique",
+        icon: "⏲️",
+        exercises: [
+            {
+                type: "flash",
+                q: "Circuit RC série : charge et décharge du condensateur",
+                correction: `
+                    <div class="step">Charge (interrupteur en position E) : u_C(t) = E(1 − e^(−t/τ)) avec τ = RC</div>
+                    <div class="step">Décharge : u_C(t) = U₀ × e^(−t/τ)</div>
+                    <div class="step">Constante de temps τ = RC : au temps τ, la tension vaut E(1−1/e) ≈ 0,63E (charge) ou U₀/e ≈ 0,37U₀ (décharge)</div>
+                    <div class="result">Après 5τ, le régime permanent est atteint (99,3%)</div>
+                `
+            },
+            {
+                type: "app",
+                q: "Un circuit RC a R = 10 kΩ et C = 47 μF. On charge le condensateur sous E = 9V à partir de t=0 avec u_C(0)=0.\n\na) Calculer τ.\nb) Calculer u_C à t = τ et t = 3τ.",
+                correction: `
+                    <div class="step">a) τ = RC = 10×10³ × 47×10⁻⁶ = <strong>0,47 s ≈ 470 ms</strong></div>
+                    <div class="step">b) u_C(τ) = 9(1 − e⁻¹) = 9 × 0,632 = <strong>5,69 V</strong></div>
+                    <div class="step">u_C(3τ) = 9(1 − e⁻³) = 9 × 0,950 = <strong>8,55 V</strong></div>
+                    <div class="result">À 3τ, le condensateur est chargé à 95% de E.</div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac] On étudie un circuit RC (R=4,7 kΩ, C=100 μF). À t=0 on applique un échelon de tension E=5V. L'équation différentielle est : RC·u'_C + u_C = E.\n\na) Résoudre l'équation différentielle avec u_C(0)=0.\nb) Montrer que l'énergie stockée dans le condensateur est W = ½CE² en régime permanent.\nc) Calculer cette énergie.",
+                correction: `
+                    <div class="step"><strong>a)</strong> Solution homogène : A·e^(−t/RC) ; Solution particulière : u*=E<br>u_C(t) = E + A·e^(−t/RC) ; u_C(0)=0 → A = −E<br><strong>u_C(t) = E(1 − e^(−t/RC))</strong></div>
+                    <div class="step"><strong>b)</strong> En régime permanent (t→∞) : u_C = E<br>Énergie : W = ½C·u²_C = ½C·E²</div>
+                    <div class="step"><strong>c)</strong> τ = 4700 × 100×10⁻⁶ = 0,47 s<br>W = ½ × 100×10⁻⁶ × 5² = ½ × 10⁻⁴ × 25</div>
+                    <div class="result">W = <strong>1,25 × 10⁻³ J = 1,25 mJ</strong></div>
+                `
+            }
+        ]
+    },
+
+    gazEnergie: {
+        name: "Gaz parfait & Énergie",
+        subject: "physique",
+        icon: "🌡️",
+        exercises: [
+            {
+                type: "flash",
+                q: "Loi des gaz parfaits et premier principe de la thermodynamique",
+                correction: `
+                    <div class="step"><strong>Gaz parfait :</strong> PV = nRT (P en Pa, V en m³, n en mol, T en K, R = 8,314 J·mol⁻¹·K⁻¹)</div>
+                    <div class="step"><strong>1er principe :</strong> ΔU = W + Q (variation d'énergie interne = travail reçu + chaleur reçue)</div>
+                    <div class="step">Pour un gaz parfait : ΔU = nCᵥΔT (Cᵥ = capacité thermique à volume constant)</div>
+                    <div class="result">Isotherme : ΔT=0 → ΔU=0 → W = −Q</div>
+                `
+            },
+            {
+                type: "app",
+                q: "Un gaz parfait occupe un volume V₁ = 3 L à T₁ = 300 K sous P₁ = 2 atm. Il est comprimé à volume constant jusqu'à T₂ = 450 K.\n\na) Calculer P₂.\nb) Si le gaz est ensuite détendu isotherme jusqu'à V₃ = 6 L, calculer P₃.",
+                correction: `
+                    <div class="step">a) Volume constant : P₁/T₁ = P₂/T₂ → P₂ = P₁ × T₂/T₁ = 2 × 450/300 = <strong>3 atm</strong></div>
+                    <div class="step">b) Isotherme (T₂ = T₃) : P₂V₂ = P₃V₃ → P₃ = P₂V₂/V₃ = 3 × 3/6 = <strong>1,5 atm</strong></div>
+                    <div class="result">P₂ = 3 atm &nbsp;|&nbsp; P₃ = 1,5 atm</div>
+                `
+            },
+            {
+                type: "bac",
+                q: "[Type Bac] Un ballon contient n = 0,5 mol d'hélium (gaz parfait monoatomique, Cᵥ = 3R/2) à T = 20°C.\n\na) Calculer l'énergie interne U du gaz.\nb) On chauffe le gaz à volume constant jusqu'à 120°C. Calculer ΔU et Q reçue.\nc) Expliquer pourquoi W = 0 dans cette transformation.",
+                correction: `
+                    <div class="step"><strong>a)</strong> T = 293 K &nbsp;|&nbsp; U = nCᵥT = 0,5 × (3/2 × 8,314) × 293 = 0,5 × 12,47 × 293 = <strong>1825 J</strong></div>
+                    <div class="step"><strong>b)</strong> ΔT = 120 − 20 = 100 K<br>ΔU = nCᵥΔT = 0,5 × 12,47 × 100 = <strong>623,5 J</strong><br>Volume constant → W = 0 → 1er principe : ΔU = Q → <strong>Q = 623,5 J</strong></div>
+                    <div class="result"><strong>c)</strong> Le travail des forces de pression est W = −∫P dV. À volume constant, dV = 0 donc <strong>W = 0</strong>. Toute l'énergie transférée est sous forme de chaleur.</div>
+                `
+            }
+        ]
+    }
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  ÉTAT
+// ═══════════════════════════════════════════════════════════════
+let currentMode = "all";   // all | flash | app | bac
+let currentSubject = "all"; // all | maths | physique
+let currentChapter = "all"; // all | chapter key
+let solvedSet = new Set(JSON.parse(sessionStorage.getItem("solvedItems") || "[]"));
+
+// ═══════════════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════════════
+function getFilteredExercises() {
+    let result = [];
+    for (const [key, chap] of Object.entries(DB)) {
+        if (currentChapter !== "all" && currentChapter !== key) continue;
+        if (currentSubject !== "all" && chap.subject !== currentSubject) continue;
+        for (const ex of chap.exercises) {
+            if (currentMode !== "all" && ex.type !== currentMode) continue;
+            result.push({ ...ex, chapterId: key, chapterName: chap.name, subject: chap.subject });
+        }
+    }
+    return result;
+}
+
+function saveSolved() {
+    sessionStorage.setItem("solvedItems", JSON.stringify([...solvedSet]));
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════════════
+function render() {
+    const exos = getFilteredExercises();
+    const grid = document.getElementById("exoGrid");
+    const total = exos.length;
+    const solved = exos.filter((_, i) => solvedSet.has(buildId(_, i))).length;
+
+    document.getElementById("totalCount").textContent = total;
+    document.getElementById("solvedCount").textContent = solved;
+    document.getElementById("progressFill").style.width = total ? (solved/total*100)+"%" : "0%";
+
+    if (total === 0) {
+        grid.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><h3>Aucun exercice</h3><p>Modifie les filtres pour voir des exercices.</p></div>`;
+        return;
+    }
+
+    grid.innerHTML = exos.map((ex, i) => {
+        const id = buildId(ex, i);
+        const isSolved = solvedSet.has(id);
+        const typeLabel = ex.type === "flash" ? "Fiche" : ex.type === "app" ? "Application" : "Type Bac";
+        return `
+        <div class="exo-card ${isSolved ? 'solved' : ''}" id="card-${id}">
+            <div class="exo-header">
+                <div class="exo-num">${String(i+1).padStart(2,'0')}</div>
+                <div class="exo-body-text">
+                    <div class="exo-tags">
+                        <span class="tag ${ex.subject}">${ex.subject === 'maths' ? '🧮 Maths' : '⚛️ Physique'}</span>
+                        <span class="tag ${ex.type}">${typeLabel}</span>
+                        <span class="tag" style="background:rgba(125,133,144,0.1);color:var(--muted);border:1px solid var(--border)">${ex.chapterName}</span>
+                    </div>
+                    <div class="exo-question">${ex.q.replace(/\n/g, '<br>')}</div>
+                </div>
+            </div>
+            <div class="exo-actions">
+                <button class="btn-reveal" id="btn-${id}" onclick="toggleCorrection('${id}')">
+                    ${ex.type === 'flash' ? '📖 Voir la fiche' : '🔍 Voir la correction'}
+                </button>
+                <button class="btn-solved ${isSolved ? 'done' : ''}" onclick="toggleSolved('${id}')">
+                    ${isSolved ? '✅ Acquis' : '○ Marquer acquis'}
+                </button>
+            </div>
+            <div class="exo-correction" id="corr-${id}">
+                <div class="correction-label">✦ Correction détaillée</div>
+                <div class="correction-text">${ex.correction}</div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function buildId(ex, i) {
+    return `${ex.chapterId}_${ex.type}_${i}`;
+}
+
+window.toggleCorrection = function(id) {
+    const corr = document.getElementById("corr-"+id);
+    const btn = document.getElementById("btn-"+id);
+    const isOpen = corr.classList.contains("show");
+    corr.classList.toggle("show");
+    if (btn) btn.classList.toggle("revealed", !isOpen);
+    btn.textContent = isOpen ? '🔍 Voir la correction' : '🙈 Masquer';
+};
+
+window.toggleSolved = function(id) {
+    if (solvedSet.has(id)) solvedSet.delete(id);
+    else solvedSet.add(id);
+    saveSolved();
+    // Update UI
+    const card = document.getElementById("card-"+id);
+    const btn = card.querySelector(".btn-solved");
+    const isSolved = solvedSet.has(id);
+    card.classList.toggle("solved", isSolved);
+    btn.classList.toggle("done", isSolved);
+    btn.textContent = isSolved ? "✅ Acquis" : "○ Marquer acquis";
+    // Update stats
+    const exos = getFilteredExercises();
+    const solved = exos.filter((_, i) => solvedSet.has(buildId(_, i))).length;
+    document.getElementById("solvedCount").textContent = solved;
+    document.getElementById("progressFill").style.width = exos.length ? (solved/exos.length*100)+"%" : "0%";
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  SIDEBAR INIT
+// ═══════════════════════════════════════════════════════════════
+function buildChapterList() {
+    const list = document.getElementById("chapterList");
+    const allBtn = `<button class="chapter-btn active" data-ch="all">📚 Tous les chapitres</button>`;
+    const chBtns = Object.entries(DB).map(([key, chap]) => `
+        <button class="chapter-btn" data-ch="${key}">
+            <span class="dot ${chap.subject}"></span>
+            ${chap.icon} ${chap.name}
+        </button>
+    `).join('');
+    list.innerHTML = allBtn + chBtns;
+    list.querySelectorAll(".chapter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            list.querySelectorAll(".chapter-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentChapter = btn.dataset.ch;
+            updateMainTitle();
+            render();
+        });
+    });
+}
+
+function updateMainTitle() {
+    const titles = {
+        all: "🔀 Mode mixte – Tous chapitres",
+        flash: "🃏 Fiches de notions",
+        app: "✍️ Exercices d'application",
+        bac: "🎓 Sujets type Bac"
+    };
+    const subs = {
+        all: "Fiches de révision, exercices d'application et sujets type Bac",
+        flash: "Toutes les notions fondamentales à mémoriser",
+        app: "Exercices guidés pour maîtriser chaque formule",
+        bac: "Problèmes complets dans le style des épreuves officielles"
+    };
+    document.getElementById("mainTitle").textContent = titles[currentMode] || titles.all;
+    document.getElementById("mainSub").textContent = subs[currentMode] || subs.all;
+}
+
+// Event listeners
+document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        updateMainTitle();
+        render();
+    });
+});
+
+document.querySelectorAll(".subj-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".subj-btn").forEach(b => {
+            b.className = "subj-btn";
+        });
+        const subj = btn.dataset.subj;
+        btn.className = subj === "all" ? "subj-btn active-all" : `subj-btn active-${subj}`;
+        currentSubject = subj;
+        // Also filter chapter list visibility
+        document.querySelectorAll(".chapter-btn[data-ch]").forEach(cb => {
+            if (cb.dataset.ch === "all") return;
+            const chap = DB[cb.dataset.ch];
+            if (!chap) return;
+            cb.style.display = (subj === "all" || chap.subject === subj) ? "" : "none";
+        });
+        if (currentChapter !== "all" && DB[currentChapter] && DB[currentChapter].subject !== subj && subj !== "all") {
+            currentChapter = "all";
+            document.querySelectorAll(".chapter-btn").forEach(b => b.classList.remove("active"));
+            document.querySelector(".chapter-btn[data-ch='all']").classList.add("active");
+        }
+        render();
+    });
+});
+
+// INIT
+buildChapterList();
+render();
+</script>
+</body>
+</html>

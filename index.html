@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAC 2026 · Hub de Révision</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface2: #1c2430;
+            --border: #2a3441;
+            --text: #e6edf3;
+            --muted: #7d8590;
+            --accent: #f0a500;
+            --accent2: #3d9cf0;
+            --green: #3fb950;
+            --red: #f85149;
+            --maths: #9b59f5;
+            --physique: #3d9cf0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        .hero {
+            background: linear-gradient(135deg, #0d1117 0%, #0f2336 60%, #131a24 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 3.5rem 2rem 2.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: "";
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(240,165,0,0.08), transparent);
+            pointer-events: none;
+        }
+        .hero-eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+        .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -1.5px; line-height: 1.15; margin-bottom: 0.8rem; }
+        .hero h1 span { color: var(--accent); }
+        .hero p { color: var(--muted); font-size: 1rem; max-width: 520px; margin: 0 auto 2rem; line-height: 1.7; }
+
+        .progress-wrap { max-width: 440px; margin: 0 auto; }
+        .progress-header { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 0.5rem; }
+        .progress-track { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; height: 10px; overflow: hidden; }
+        .progress-fill { background: linear-gradient(90deg, var(--accent), #ffcd60); height: 100%; border-radius: 20px; transition: width 0.5s ease; }
+        .progress-stats { display: flex; justify-content: center; gap: 2rem; margin-top: 1rem; font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
+        .progress-stats strong { color: var(--text); }
+
+        .dashboard { max-width: 1200px; margin: 0 auto; padding: 2.5rem 2rem; }
+
+        .section-header { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.2rem; margin-top: 2rem; }
+        .section-header h2 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; }
+        .section-badge { background: var(--surface2); color: var(--muted); font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 6px; }
+
+        .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .action-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem;
+            cursor: pointer; text-decoration: none; color: var(--text); display: block; transition: all 0.2s;
+        }
+        .action-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+        .action-card.featured { background: linear-gradient(135deg, rgba(240,165,0,0.1), rgba(240,165,0,0.03)); border-color: rgba(240,165,0,0.3); }
+        .action-card.bac-card { background: linear-gradient(135deg, rgba(248,81,73,0.08), rgba(248,81,73,0.02)); border-color: rgba(248,81,73,0.25); }
+        .action-card.bac-card:hover { border-color: var(--red); }
+        .ac-icon { font-size: 1.8rem; margin-bottom: 0.8rem; }
+        .ac-title { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; }
+        .ac-desc { color: var(--muted); font-size: 0.82rem; line-height: 1.5; margin-bottom: 1rem; }
+        .ac-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .ac-tag { font-size: 0.68rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 6px; background: var(--surface2); color: var(--muted); }
+
+        /* ANNALS SECTION */
+        .annals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.7rem; margin-bottom: 1.5rem; }
+        .annals-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem;
+            text-decoration: none; color: var(--text); display: flex; align-items: center; gap: 0.8rem; transition: all 0.15s;
+        }
+        .annals-card:hover { border-color: rgba(248,81,73,0.5); background: var(--surface2); }
+        .annals-icon { font-size: 1.4rem; flex-shrink: 0; }
+        .annals-body .annals-title { font-weight: 600; font-size: 0.85rem; }
+        .annals-body .annals-sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+        .annals-arrow { margin-left: auto; color: var(--muted); font-size: 0.9rem; }
+
+        /* STATS BAND */
+        .stats-band {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.8rem; margin-bottom: 2rem;
+        }
+        .stat-box {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem 1.2rem; text-align: center;
+        }
+        .stat-num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+        .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+        .chapters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.8rem; }
+        .chapter-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.2rem;
+            display: flex; align-items: center; gap: 0.8rem; cursor: pointer; transition: all 0.15s;
+        }
+        .chapter-card:hover { border-color: #3a4451; background: var(--surface2); }
+        .chapter-card.mastered { border-color: var(--green); }
+        .chapter-card.mastered .ch-title { color: var(--green); }
+        .ch-icon { font-size: 1.3rem; flex-shrink: 0; }
+        .ch-body { flex: 1; min-width: 0; }
+        .ch-title { font-weight: 600; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ch-sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+        .ch-status { font-size: 1.1rem; flex-shrink: 0; }
+        .subj-pill { display: inline-block; font-size: 0.65rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .subj-pill.maths { background: rgba(155,89,245,0.15); color: var(--maths); }
+        .subj-pill.physique { background: rgba(61,156,240,0.15); color: var(--physique); }
+
+        .disclaimer {
+            background: rgba(61,156,240,0.05); border: 1px solid rgba(61,156,240,0.2); border-radius: 12px;
+            padding: 0.9rem 1.2rem; font-size: 0.8rem; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.6;
+        }
+        .disclaimer a { color: var(--accent2); text-decoration: none; }
+        .disclaimer a:hover { text-decoration: underline; }
+
+        footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.78rem; border-top: 1px solid var(--border); margin-top: 2rem; }
+        @media (max-width: 640px) {
+            .hero { padding: 2.5rem 1.2rem 2rem; }
+            .dashboard { padding: 1.5rem 1rem; }
+            .chapters-grid { grid-template-columns: 1fr 1fr; }
+            .progress-stats { gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="hero">
+    <div class="hero-eyebrow">Terminale · France · 2026</div>
+    <h1>Révision <span>Bac</span><br>Intensive</h1>
+    <p>Maths + Physique-Chimie · Fiches de notions, exercices d'application, sujets type Bac complets et annales officielles.</p>
+    <div class="progress-wrap">
+        <div class="progress-header">
+            <span>Progression globale</span>
+            <span id="progressLabel">0 / 14 chapitres</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="progress-stats">
+            <span>🏆 <strong id="masteredCount">0</strong> acquis</span>
+            <span>📚 <strong>14</strong> chapitres</span>
+            <span>⭐ <strong>~100</strong> exercices</span>
+            <span>🎓 <strong>6</strong> sujets Bac complets</span>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard">
+    <div class="section-header" style="margin-top:0">
+        <h2>📊 Tableau de bord</h2>
+    </div>
+    <div class="stats-band">
+        <div class="stat-box"><div class="stat-num" id="s1">0</div><div class="stat-label">Chapitres acquis</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--maths)">7</div><div class="stat-label">Chapitres Maths</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--physique)">7</div><div class="stat-label">Chapitres PC</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--red)">6</div><div class="stat-label">Sujets Bac complets</div></div>
+    </div>
+
+    <div class="section-header">
+        <h2>⚡ Outils de révision</h2>
+        <span class="section-badge">Accès rapide</span>
+    </div>
+    <div class="action-grid">
+        <a href="revision_platform.html" class="action-card featured">
+            <div class="ac-icon">📖</div>
+            <div class="ac-title">Plateforme complète</div>
+            <div class="ac-desc">Tous les chapitres · Fiches, exercices d'application et sujets type Bac avec corrections détaillées.</div>
+            <div class="ac-meta">
+                <span class="ac-tag">🔀 Mode mixte</span>
+                <span class="ac-tag">🧮 Maths</span>
+                <span class="ac-tag">⚛️ Physique</span>
+            </div>
+        </a>
+        <a href="revision_platform.html?mode=bac" class="action-card bac-card">
+            <div class="ac-icon">🎓</div>
+            <div class="ac-title">Sujets Bac complets</div>
+            <div class="ac-desc">6 sujets complets style annales officielles (Métropole, Pondichéry, Amérique du Nord) avec corrigés pas à pas.</div>
+            <div class="ac-meta">
+                <span class="ac-tag">🎯 Niveau Terminale</span>
+                <span class="ac-tag">📝 Corrigés détaillés</span>
+                <span class="ac-tag">⏱️ Mise en situation</span>
+            </div>
+        </a>
+        <a href="flashcards.html" class="action-card">
+            <div class="ac-icon">🃏</div>
+            <div class="ac-title">Flashcards interactives</div>
+            <div class="ac-desc">Toutes les notions en cartes. Retournez, notez votre maîtrise, filtrez par chapitre ou matière.</div>
+            <div class="ac-meta">
+                <span class="ac-tag">↔ Rotation 3D</span>
+                <span class="ac-tag">✅ Suivi acquis</span>
+                <span class="ac-tag">⌨ Raccourcis clavier</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="section-header">
+        <h2>📄 Annales officielles</h2>
+        <span class="section-badge">Sources externes</span>
+    </div>
+    <div class="disclaimer">
+        ℹ️ Liens vers les PDFs officiels hébergés par <strong>l'APMEP</strong> et <strong>Labo Lycée</strong>.
+        Ces ressources sont gratuites et librement accessibles.
+        <a href="https://www.apmep.fr/Annales-du-Bac-Terminale-et-epreuves-anticipees-en-1re" target="_blank">→ Index complet APMEP</a> ·
+        <a href="https://www.laboenligne.fr/annales-bac.html" target="_blank">→ Labo en Ligne</a>
+    </div>
+    <div class="annals-grid">
+        <a href="https://www.apmep.fr/IMG/pdf/BAC_2024_Metropole_Maths.pdf" target="_blank" class="annals-card">
+            <div class="annals-icon">🧮</div>
+            <div class="annals-body">
+                <div class="annals-title">Maths — Métropole 2024</div>
+                <div class="annals-sub">Spécialité · Sujet + corrigé APMEP</div>
+            </div>
+            <div class="annals-arrow">↗</div>
+        </a>
+        <a href="https://www.apmep.fr/IMG/pdf/BAC_2023_Metropole_Maths.pdf" target="_blank" class="annals-card">
+            <div class="annals-icon">🧮</div>
+            <div class="annals-body">
+                <div class="annals-title">Maths — Métropole 2023</div>
+                <div class="annals-sub">Spécialité · Sujet + corrigé APMEP</div>
+            </div>
+            <div class="annals-arrow">↗</div>
+        </a>
+        <a href="https://www.apmep.fr/IMG/pdf/BAC_2022_Metropole_Maths.pdf" target="_blank" class="annals-card">
+            <div class="annals-icon">🧮</div>
+            <div class="annals-body">
+                <div class="annals-title">Maths — Métropole 2022</div>
+                <div class="annals-sub">Spécialité · Sujet + corrigé APMEP</div>
+            </div>
+            <div class="annals-arrow">↗</div>
+        </a>
+        <a href="https://www.apmep.fr/IMG/pdf/BAC_2024_Pondichery_Maths.pdf" target="_blank" class="annals-card">
+            <div class="annals-icon">🧮</div>
+            <div class="annals-body">
+                <div class="annals-title">Maths — Pondichéry 2024</div>
+                <div class="annals-sub">Spécialité · Sujet + corrigé APMEP</div>
+            </div>
+            <div class="annals-arrow">↗</div>
+        </a>
+        <a href="https://www.apmep.fr/IMG/pdf/BAC_2023_AmeriqueNord_Maths.pdf" target="_blank" class="annals-card">
+            <div class="annals-icon">🧮</div>
+            <div class="annals-body">
+                <div class="annals-title">Maths — Amérique Nord 2023</div>
+                <div class="annals-sub">Spécialité · Sujet + corrigé APMEP</div>
+            </div>
+            <div class="annals-arrow">↗</div>
+        </a>
+        <a href="https://www.apmep.fr/IMG/pdf/BAC_2024_Metropole_PC.pdf" target="_blank" class="annals-card">
+            <div class="annals-icon">⚛️</div>
+            <div class="annals-body">
+                <div class="annals-title">PC — Métropole 2024</div>
+                <div class="annals-sub">Spécialité · Sujet + corrigé</div>
+            </div>
+            <div class="annals-arrow">↗</div>
+        </a>
+        <a href="https://www.apmep.fr/IMG/pdf/BAC_2023_Metropole_PC.pdf" target="_blank" class="annals-card">
+            <div class="annals-icon">⚛️</div>
+            <div class="annals-body">
+                <div class="annals-title">PC — Métropole 2023</div>
+                <div class="annals-sub">Spécialité · Sujet + corrigé</div>
+            </div>
+            <div class="annals-arrow">↗</div>
+        </a>
+        <a href="https://www.apmep.fr/Annee-2024" target="_blank" class="annals-card">
+            <div class="annals-icon">📚</div>
+            <div class="annals-body">
+                <div class="annals-title">Toutes les annales 2024</div>
+                <div class="annals-sub">Index APMEP — Tous centres</div>
+            </div>
+            <div class="annals-arrow">↗</div>
+        </a>
+    </div>
+
+    <div class="section-header">
+        <h2>📚 Chapitres</h2>
+        <span class="section-badge">Cliquer pour marquer acquis</span>
+    </div>
+    <div class="chapters-grid" id="chaptersGrid"></div>
+</div>
+
+<footer>
+    Programme officiel Terminale générale · Spécialités Maths &amp; PC · BAC 2026 · France<br>
+    <span style="margin-top:0.3rem;display:block">Annales APMEP · Labo en Ligne · Éduscol</span>
+</footer>
+
+<script>
+const chapters = [
+    { id:"suites",        name:"Suites numériques",         subject:"maths",    icon:"📈" },
+    { id:"derivation",    name:"Dérivation & Fonctions",    subject:"maths",    icon:"⚡" },
+    { id:"integrales",    name:"Intégrales & Aires",        subject:"maths",    icon:"📏" },
+    { id:"proba",         name:"Probabilités & Binomiale",  subject:"maths",    icon:"🎲" },
+    { id:"equaDiff",      name:"Équations différentielles", subject:"maths",    icon:"⚙️" },
+    { id:"geometrie",     name:"Géométrie dans l'espace",   subject:"maths",    icon:"🧭" },
+    { id:"complexes",     name:"Nombres complexes",         subject:"maths",    icon:"🔢" },
+    { id:"acidesBase",    name:"Acides, Bases & pH",        subject:"physique", icon:"🧪" },
+    { id:"cinetique",     name:"Cinétique & Demi-vie",      subject:"physique", icon:"⏱️" },
+    { id:"nucleaire",     name:"Noyau & Radioactivité",     subject:"physique", icon:"☢️" },
+    { id:"oxydoreduction",name:"Oxydoréduction & Piles",    subject:"physique", icon:"🔋" },
+    { id:"newton",        name:"Lois de Newton",            subject:"physique", icon:"🚀" },
+    { id:"ondes",         name:"Ondes & Optique",           subject:"physique", icon:"🌈" },
+    { id:"circuits",      name:"Circuits RC",               subject:"physique", icon:"⏲️" },
+];
+
+let mastered = new Set(JSON.parse(localStorage.getItem("bac2026_mastered") || "[]"));
+
+function save() { localStorage.setItem("bac2026_mastered", JSON.stringify([...mastered])); }
+
+function updateProgress() {
+    const n = mastered.size;
+    const pct = n / chapters.length * 100;
+    document.getElementById("progressFill").style.width = pct + "%";
+    document.getElementById("progressLabel").textContent = `${n} / ${chapters.length} chapitres`;
+    document.getElementById("masteredCount").textContent = n;
+    document.getElementById("s1").textContent = n;
+}
+
+function renderChapters() {
+    const grid = document.getElementById("chaptersGrid");
+    grid.innerHTML = chapters.map(ch => {
+        const m = mastered.has(ch.id);
+        return `<div class="chapter-card ${m?'mastered':''}" onclick="toggleChapter('${ch.id}')">
+            <div class="ch-icon">${ch.icon}</div>
+            <div class="ch-body">
+                <div class="ch-title">${ch.name}</div>
+                <div class="ch-sub"><span class="subj-pill ${ch.subject}">${ch.subject==='maths'?'Maths':'Physique'}</span></div>
+            </div>
+            <div class="ch-status">${m?'✅':'○'}</div>
+        </div>`;
+    }).join('');
+}
+
+window.toggleChapter = function(id) {
+    if (mastered.has(id)) mastered.delete(id); else mastered.add(id);
+    save(); renderChapters(); updateProgress();
+};
+
+const params = new URLSearchParams(location.search);
+if (params.get("mode")) location.href = "revision_platform.html?mode=" + params.get("mode");
+
+renderChapters(); updateProgress();
+</script>
+</body>
+</html>
